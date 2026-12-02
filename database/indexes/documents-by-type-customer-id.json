@@ -1,0 +1,10 @@
+{
+  "index": {
+    "fields": [
+      "type",
+      "customer_id"
+    ]
+  },
+  "name": "idx_documents_type_customer_id",
+  "type": "json"
+}

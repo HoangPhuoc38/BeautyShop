@@ -47,11 +47,7 @@ public class CustomerService {
 
     private List<Map<String, Object>> getCustomerDocuments() {
 
-        return couchDb.getAllDocuments()
-                .stream()
-                .filter(doc ->
-                        "customer".equals(doc.get("type")))
-                .toList();
+        return couchDb.getDocumentsByType("customer");
     }
 
     private Map<String, Object> findCustomer(String id) {
@@ -60,14 +56,19 @@ public class CustomerService {
             return null;
         }
 
-        return getCustomerDocuments()
-                .stream()
-                .filter(doc ->
-                        id.equals(text(doc.get("_id")))
-                        || id.equals(text(doc.get("customer_id")))
-                )
-                .findFirst()
-                .orElse(null);
+        List<Map<String, Object>> matches = couchDb.findDocuments(Map.of(
+                "type", "customer",
+                "customer_id", id
+        ));
+        if (!matches.isEmpty()) {
+            return matches.get(0);
+        }
+
+        Map<String, Object> legacyDocument = couchDb.getDocument(id);
+        return legacyDocument != null
+                && "customer".equals(legacyDocument.get("type"))
+                ? legacyDocument
+                : null;
     }
 
     private void validateCustomerId(String customerId) {
@@ -369,13 +370,10 @@ public class CustomerService {
         }
 
         // Không xóa khách hàng đã có hóa đơn.
-        boolean hasInvoices = couchDb.getAllDocuments()
-                .stream()
-                .anyMatch(doc ->
-                        "invoice".equals(doc.get("type"))
-                        && customerId.equals(
-                                text(doc.get("customer_id")))
-                );
+        boolean hasInvoices = !couchDb.findDocuments(Map.of(
+                "type", "invoice",
+                "customer_id", customerId
+        )).isEmpty();
 
         if (hasInvoices) {
             throw new ResponseStatusException(
@@ -385,13 +383,10 @@ public class CustomerService {
         }
 
         // Không xóa khách hàng đang được lịch hẹn tham chiếu.
-        boolean hasAppointments = couchDb.getAllDocuments()
-                .stream()
-                .anyMatch(doc ->
-                        "appointment".equals(doc.get("type"))
-                        && customerId.equals(
-                                text(doc.get("customer_id")))
-                );
+        boolean hasAppointments = !couchDb.findDocuments(Map.of(
+                "type", "appointment",
+                "customer_id", customerId
+        )).isEmpty();
 
         if (hasAppointments) {
             throw new ResponseStatusException(

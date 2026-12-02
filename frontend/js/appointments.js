@@ -5,7 +5,7 @@
 // 1. CẤU HÌNH API
 // =====================================================
 
-const API_BASE = "http://127.0.0.1:8080/api";
+const API_BASE = (window.BEAUTYSHOP_API_BASE + '/api');
 const APPOINTMENT_API_URL = `${API_BASE}/appointments`;
 const AUTH_API_URL = `${API_BASE}/auth/me`;
 
@@ -1187,7 +1187,7 @@ function updateAppointmentPagination(
             backupButton.innerHTML = "<span>⏳</span> Đang sao lưu...";
 
             const response = await fetch(
-                "http://127.0.0.1:8080/api/appointments",
+                (window.BEAUTYSHOP_API_BASE + '/api/appointments'),
                 {
                     method: "GET",
                     credentials: "include",

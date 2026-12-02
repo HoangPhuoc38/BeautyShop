@@ -1,0 +1,9 @@
+{
+  "index": {
+    "fields": [
+      "type"
+    ]
+  },
+  "name": "idx_documents_type",
+  "type": "json"
+}

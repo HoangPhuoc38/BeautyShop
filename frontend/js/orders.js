@@ -4,12 +4,12 @@
 // BEAUTYSHOP - ORDER MANAGEMENT
 // ============================================
 
-const ORDER_API = "http://127.0.0.1:8080/api/invoices";
-const CUSTOMER_API = "http://127.0.0.1:8080/api/customers";
-const PRODUCT_API = "http://127.0.0.1:8080/api/products";
-const SERVICE_API = "http://127.0.0.1:8080/api/services";
-const AUTH_API = "http://127.0.0.1:8080/api/auth/me";
-const PAYMENT_API = "http://127.0.0.1:8080/api/payments";
+const ORDER_API = (window.BEAUTYSHOP_API_BASE + '/api/invoices');
+const CUSTOMER_API = (window.BEAUTYSHOP_API_BASE + '/api/customers');
+const PRODUCT_API = (window.BEAUTYSHOP_API_BASE + '/api/products');
+const SERVICE_API = (window.BEAUTYSHOP_API_BASE + '/api/services');
+const AUTH_API = (window.BEAUTYSHOP_API_BASE + '/api/auth/me');
+const PAYMENT_API = (window.BEAUTYSHOP_API_BASE + '/api/payments');
 
 const ORDER_PAGE_SIZE = 10;
 

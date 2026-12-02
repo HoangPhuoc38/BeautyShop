@@ -3,13 +3,12 @@ package com.beautyshop.invoice.service;
 
 import com.beautyshop.auth.dto.LoginResponse;
 import com.beautyshop.config.RecordAccessPolicy;
+import com.beautyshop.couchdb.CouchDbClient;
 import com.beautyshop.invoice.dto.InvoiceDetailResponse;
 import com.beautyshop.invoice.dto.InvoiceStatisticsResponse;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestClient;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -24,20 +23,15 @@ import java.util.regex.Pattern;
 @Service
 public class InvoiceService {
 
-    private final RestClient couchDbClient;
-    private final String database;
-        private final RecordAccessPolicy recordAccessPolicy =
+    private final CouchDbClient couchDbClient;
+    private final RecordAccessPolicy recordAccessPolicy =
             new RecordAccessPolicy();
 
     private static final Pattern INVOICE_ID_PATTERN =
             Pattern.compile("^(\\D*)(\\d+)$");
 
-    public InvoiceService(
-            RestClient couchDbRestClient,
-            @Value("${couchdb.database}") String database) {
-
-        this.couchDbClient = couchDbRestClient;
-        this.database = database;
+    public InvoiceService(CouchDbClient couchDbClient) {
+        this.couchDbClient = couchDbClient;
     }
 
     // ============================================
@@ -45,38 +39,10 @@ public class InvoiceService {
     // ============================================
 
     private List<Map<String, Object>> getDocuments() {
-
-        Map<?, ?> response = couchDbClient.get()
-                .uri("/{db}/_all_docs?include_docs=true", database)
-                .retrieve()
-                .body(Map.class);
-
-        List<Map<String, Object>> documents = new ArrayList<>();
-
-        if (response == null ||
-                !(response.get("rows") instanceof List<?> rows)) {
-            return documents;
-        }
-
-        for (Object rowObject : rows) {
-
-            if (!(rowObject instanceof Map<?, ?> row)) {
-                continue;
-            }
-
-            Object documentObject = row.get("doc");
-
-            if (documentObject instanceof Map<?, ?> rawDocument) {
-
-                Map<String, Object> document = new LinkedHashMap<>();
-
-                rawDocument.forEach((key, value) ->
-                        document.put(String.valueOf(key), value));
-
-                documents.add(document);
-            }
-        }
-
+        List<Map<String, Object>> documents = new ArrayList<>(
+                couchDbClient.getDocumentsByType("invoice")
+        );
+        documents.addAll(couchDbClient.getDocumentsByType("invoice_item"));
         return documents;
     }
 

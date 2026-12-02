@@ -77,28 +77,27 @@ public class LoyaltyService {
 
     private List<Map<String, Object>> findByType(String type) {
 
-        return couchDb.getAllDocuments()
-                .stream()
-                .filter(doc -> type.equals(doc.get("type")))
-                .toList();
+        return couchDb.getDocumentsByType(type);
     }
 
     private Map<String, Object> findInvoice(String invoiceId) {
 
-        return findByType("invoice")
+        return couchDb.findDocuments(Map.of(
+                        "type", "invoice",
+                        "invoice_id", invoiceId
+                ))
                 .stream()
-                .filter(doc -> invoiceId.equals(
-                        String.valueOf(doc.get("invoice_id"))))
                 .findFirst()
                 .orElse(null);
     }
 
     private Map<String, Object> findCustomer(String customerId) {
 
-        return findByType("customer")
+        return couchDb.findDocuments(Map.of(
+                        "type", "customer",
+                        "customer_id", customerId
+                ))
                 .stream()
-                .filter(doc -> customerId.equals(
-                        String.valueOf(doc.get("customer_id"))))
                 .findFirst()
                 .orElse(null);
     }
@@ -443,10 +442,11 @@ public List<LoyaltySummary> getAllCustomers() {
 
     public List<Map<String, Object>> getHistory(String customerId) {
 
-        return findByType("loyalty_transaction")
+        return couchDb.findDocuments(Map.of(
+                        "type", "loyalty_transaction",
+                        "customer_id", customerId
+                ))
                 .stream()
-                .filter(doc -> customerId.equals(
-                        String.valueOf(doc.get("customer_id"))))
                 .sorted(Comparator.comparing(
                         doc -> String.valueOf(
                                 doc.getOrDefault("created_at", "")),

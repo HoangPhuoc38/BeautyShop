@@ -2,6 +2,7 @@
 package com.beautyshop.employee;
 
 import com.beautyshop.auth.service.UserAccountService;
+import com.beautyshop.couchdb.CouchDbClient;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -24,13 +25,10 @@ import java.nio.charset.StandardCharsets;
 
 @RestController
 @RequestMapping("/api/employees")
-@CrossOrigin(origins = {
-    "http://localhost:5500",
-    "http://127.0.0.1:5500"
-})
 public class EmployeeController {
 
     private final RestClient couch;
+    private final CouchDbClient couchDb;
     private final UserAccountService userAccountService;
 
     private static final Set<String> ROLES =
@@ -45,8 +43,10 @@ public class EmployeeController {
         @Value("${couchdb.database:beautyshop}") String database,
         @Value("${couchdb.username:}") String username,
         @Value("${couchdb.password:}") String password,
+        CouchDbClient couchDb,
         UserAccountService userAccountService
     ) {
+        this.couchDb = couchDb;
         this.userAccountService = userAccountService;
 
         String dbUrl = couchUrl.replaceAll("/+$", "")
@@ -67,41 +67,8 @@ public class EmployeeController {
     // LẤY DANH SÁCH NHÂN VIÊN
     // =====================================================
 
-    @SuppressWarnings("unchecked")
-    private List<Map<String, Object>> getAllDocuments() {
-        Map<String, Object> result = couch.get()
-            .uri("/_all_docs?include_docs=true")
-            .retrieve()
-            .body(Map.class);
-
-        List<Map<String, Object>> employees = new ArrayList<>();
-
-        if (result == null) {
-            return employees;
-        }
-
-        List<Map<String, Object>> rows =
-            (List<Map<String, Object>>) result.get("rows");
-
-        if (rows == null) {
-            return employees;
-        }
-
-        for (Map<String, Object> row : rows) {
-            Object value = row.get("doc");
-
-            if (value instanceof Map<?, ?> doc
-                && "employee".equals(doc.get("type"))) {
-
-                employees.add(
-                    new LinkedHashMap<>(
-                        (Map<String, Object>) doc
-                    )
-                );
-            }
-        }
-
-        return employees;
+    private List<Map<String, Object>> getAllEmployees() {
+        return couchDb.getDocumentsByType("employee");
     }
 
     // =====================================================
@@ -233,7 +200,7 @@ public class EmployeeController {
         String email,
         String excludeId
     ) {
-        List<Map<String, Object>> employees = getAllDocuments();
+        List<Map<String, Object>> employees = getAllEmployees();
 
         boolean duplicate = employees.stream().anyMatch(employee -> {
             String id = String.valueOf(
@@ -270,7 +237,7 @@ public class EmployeeController {
 
     @GetMapping
     public List<Map<String, Object>> getEmployees() {
-        List<Map<String, Object>> employees = getAllDocuments();
+        List<Map<String, Object>> employees = getAllEmployees();
 
         employees.sort(Comparator.comparing(
             e -> String.valueOf(
@@ -308,7 +275,7 @@ public class EmployeeController {
 
         checkDuplicate(username, email, null);
 
-        String employeeCode = nextEmployeeCode(getAllDocuments());
+        String employeeCode = nextEmployeeCode(getAllEmployees());
         String documentId = employeeCode.toLowerCase(Locale.ROOT);
 
         Map<String, Object> doc = new LinkedHashMap<>();

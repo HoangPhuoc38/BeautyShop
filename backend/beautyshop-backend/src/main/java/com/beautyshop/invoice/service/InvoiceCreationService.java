@@ -438,13 +438,16 @@ public class InvoiceCreationService {
                 ? "product_id"
                 : "service_id";
 
-        return couchDb.getAllDocuments()
+        Map<String, Object> document = couchDb.getDocument(itemId);
+        if (document != null && type.equals(clean(document.get("type")))) {
+            return document;
+        }
+
+        return couchDb.findDocuments(Map.of(
+                        "type", type,
+                        idField, itemId
+                ))
                 .stream()
-                .filter(doc -> type.equals(clean(doc.get("type"))))
-                .filter(doc ->
-                        itemId.equals(clean(doc.get("_id")))
-                                || itemId.equals(clean(doc.get(idField)))
-                )
                 .findFirst()
                 .orElse(null);
     }
@@ -457,13 +460,20 @@ public class InvoiceCreationService {
             String field,
             String id) {
 
-        return couchDb.getAllDocuments()
+        if (id == null || id.isBlank()) {
+            return null;
+        }
+
+        Map<String, Object> document = couchDb.getDocument(id);
+        if (document != null && type.equals(clean(document.get("type")))) {
+            return document;
+        }
+
+        return couchDb.findDocuments(Map.of(
+                        "type", type,
+                        field, id
+                ))
                 .stream()
-                .filter(doc -> type.equals(clean(doc.get("type"))))
-                .filter(doc ->
-                        id.equals(clean(doc.get(field)))
-                                || id.equals(clean(doc.get("_id")))
-                )
                 .findFirst()
                 .orElse(null);
     }
@@ -475,11 +485,7 @@ public class InvoiceCreationService {
 
         long max = 0;
 
-        for (Map<String, Object> doc : couchDb.getAllDocuments()) {
-
-            if (!"invoice".equals(clean(doc.get("type")))) {
-                continue;
-            }
+        for (Map<String, Object> doc : couchDb.getDocumentsByType("invoice")) {
 
             String code = clean(doc.get("invoice_id"));
 

@@ -5,9 +5,9 @@
 // 1. CẤU HÌNH API VÀ BIẾN TOÀN CỤC
 // =====================================================
 
-const API_URL = "http://127.0.0.1:8080/api/employees";
-const AUTH_API_URL = "http://127.0.0.1:8080/api/auth/me";
-const USERS_API_URL = "http://127.0.0.1:8080/api/users";
+const API_URL = (window.BEAUTYSHOP_API_BASE + '/api/employees');
+const AUTH_API_URL = (window.BEAUTYSHOP_API_BASE + '/api/auth/me');
+const USERS_API_URL = (window.BEAUTYSHOP_API_BASE + '/api/users');
 
 const $ = (id) => document.getElementById(id);
 

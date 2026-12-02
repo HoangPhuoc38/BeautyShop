@@ -4,9 +4,9 @@
 // 1. CẤU HÌNH API
 // ============================================
 
-const PAYMENT_API_BASE = "http://127.0.0.1:8080/api/payments";
-const INVOICE_API_BASE = "http://127.0.0.1:8080/api/invoices";
-const AUTH_API_URL = "http://127.0.0.1:8080/api/auth/me";
+const PAYMENT_API_BASE = (window.BEAUTYSHOP_API_BASE + '/api/payments');
+const INVOICE_API_BASE = (window.BEAUTYSHOP_API_BASE + '/api/invoices');
+const AUTH_API_URL = (window.BEAUTYSHOP_API_BASE + '/api/auth/me');
 
 const PAYMENT_PAGE_SIZE = 10;
 

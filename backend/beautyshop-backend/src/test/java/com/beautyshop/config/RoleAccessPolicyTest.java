@@ -73,9 +73,9 @@ class RoleAccessPolicyTest {
         assertTrue(policy.isAllowed("admin", "POST", "/api/data/restore", null));
         assertTrue(policy.isAllowed("admin", "POST", "/api/data/import/employees", null));
 
-        assertFalse(policy.isAllowed("manager", "GET", "/api/data/backup", null));
-        assertFalse(policy.isAllowed("manager", "POST", "/api/data/restore", null));
-        assertFalse(policy.isAllowed("manager", "GET", "/api/data/backups", null));
+        assertTrue(policy.isAllowed("manager", "GET", "/api/data/backup", null));
+        assertTrue(policy.isAllowed("manager", "POST", "/api/data/restore", null));
+        assertTrue(policy.isAllowed("manager", "GET", "/api/data/backups", null));
         assertFalse(policy.isAllowed("manager", "POST", "/api/data/import/employees", null));
         assertTrue(policy.isAllowed("manager", "GET", "/api/data/overview", null));
         assertTrue(policy.isAllowed("manager", "GET", "/api/data/export/products", null));

@@ -2,7 +2,7 @@
 
 // API thanh toán.
 const DASHBOARD_PAYMENT_API =
-    "http://127.0.0.1:8080/api/payments";
+    (window.BEAUTYSHOP_API_BASE + '/api/payments');
 
 /**
  * Định dạng tiền Việt Nam.
@@ -102,7 +102,7 @@ async function loadDashboardPaymentOverview() {
 
     try {
         const authResponse = await fetch(
-            "http://127.0.0.1:8080/api/auth/me",
+            (window.BEAUTYSHOP_API_BASE + '/api/auth/me'),
             {
                 credentials: "include",
                 headers: { Accept: "application/json" }

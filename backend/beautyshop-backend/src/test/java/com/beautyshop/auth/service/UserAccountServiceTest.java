@@ -35,7 +35,8 @@ class UserAccountServiceTest {
     @Test
     void createsHashedAccountAndRequiresPasswordChange() {
         Map<String, Object> employee = employee();
-        when(couchDb.getAllDocuments()).thenReturn(List.of(employee));
+        when(couchDb.getDocumentsByType("employee")).thenReturn(List.of(employee));
+        when(couchDb.getDocumentsByType("user")).thenReturn(List.of());
         when(couchDb.saveDocument(anyString(), anyMap()))
                 .thenAnswer(invocation -> invocation.getArgument(1));
 
@@ -71,13 +72,30 @@ class UserAccountServiceTest {
         account.put("status", "active");
         account.put("password_hash", "hash-secret");
 
-        when(couchDb.getAllDocuments()).thenReturn(List.of(employee, account));
+        when(couchDb.getDocumentsByType("employee")).thenReturn(List.of(employee));
+        when(couchDb.getDocumentsByType("user")).thenReturn(List.of(account));
 
         List<Map<String, Object>> accounts = accountService.getAccounts();
 
         assertEquals(1, accounts.size());
         assertEquals("Phuong Nguyen", accounts.get(0).get("employee_name"));
         assertFalse(accounts.get(0).containsKey("password_hash"));
+    }
+
+    @Test
+    void rejectsWeakTemporaryPassword() {
+        Map<String, Object> employee = employee();
+        when(couchDb.getDocumentsByType("employee")).thenReturn(List.of(employee));
+
+        ResponseStatusException exception = assertThrows(
+                ResponseStatusException.class,
+                () -> accountService.createAccount(Map.of(
+                        "employee_id", "EMP001",
+                        "temporary_password", "password"
+                ))
+        );
+
+        assertEquals(400, exception.getStatusCode().value());
     }
 
     @Test
@@ -89,7 +107,7 @@ class UserAccountServiceTest {
         account.put("role", "admin");
         account.put("status", "active");
         when(couchDb.getDocument("user:1")).thenReturn(account);
-        when(couchDb.getAllDocuments()).thenReturn(List.of(account));
+        when(couchDb.getDocumentsByType("user")).thenReturn(List.of(account));
 
         assertThrows(
                 ResponseStatusException.class,

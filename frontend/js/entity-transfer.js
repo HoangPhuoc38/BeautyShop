@@ -1,7 +1,7 @@
 "use strict";
 
 (function initializeEntityTransfer() {
-    const DATA_API = "http://127.0.0.1:8080/api/data";
+    const DATA_API = (window.BEAUTYSHOP_API_BASE + '/api/data');
 
     async function downloadCsv(entity, button) {
         const originalText = button.innerHTML;

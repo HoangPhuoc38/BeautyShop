@@ -28,15 +28,62 @@ Các document có thể chứa thêm trường theo nghiệp vụ. Bảng này k
 - Nếu revision cũ, CouchDB có thể trả HTTP 409 Conflict.
 - Xóa document cần revision và tạo tombstone; không đồng nghĩa file vật lý bị xóa ngay lập tức.
 
-## Mango indexes
+## Mango queries and indexes
 
-Các định nghĩa JSON nằm trong `database/indexes/`. Tạo bằng:
+Backend dùng Mango `_find` cho truy vấn theo `type` trong các luồng product,
+service, customer, employee, appointment, invoice, payment, loyalty và user.
+`CouchDbClient.findDocuments` đọc đủ các trang 500 document bằng bookmark,
+không cắt kết quả ở trang đầu. Một số truy vấn dùng thêm selector theo
+`customer_id`, `invoice_id`, `branch_id` và `employee_id`.
+
+Các index JSON nằm trong `database/indexes/`. Tạo hoặc cập nhật index bằng:
 
 ```powershell
 .\database\scripts\create-indexes.ps1
 ```
 
-Các index hiện là cơ sở để truy vấn Mango trong tương lai. Các Service đang dùng `_all_docs?include_docs=true` chưa tự động sử dụng các index này.
+| Selector chính | Index |
+|---|---|
+| `{ "type": "product" }` và các loại document khác | `idx_documents_type` |
+| `type` + `customer_id` | `idx_documents_type_customer_id` |
+| `type` + `invoice_id` | `idx_documents_type_invoice_id` |
+| `type` + `employee_id` | `idx_employees_type_employee_id` |
+| `type` + `product_id` / `service_id` | index theo mã nghiệp vụ |
+| `type` + `branch_id` + `employee_id` | `idx_appointments_type_branch_employee` |
+| `type` + `appointment_id` | `idx_appointments_type_appointment_id` |
+
+Truy vấn toàn bộ dữ liệu chỉ còn phù hợp cho backup/restore. Không nên dùng
+`getAllDocuments()` cho màn hình danh sách nghiệp vụ khi có thể lọc bằng Mango.
+
+Để xem index Mango chọn và benchmark luồng product so với cách đọc
+`_all_docs?include_docs=true`, chạy:
+
+```powershell
+.\database\scripts\benchmark-mango.ps1
+```
+
+Script chạy warm-up, so sánh số lượng kết quả để đảm bảo tương đương, lấy median
+của 5 lần đo và in index từ endpoint `_explain`. Thời gian là số đo local trên
+dataset đang có; cần ghi lại kích thước dataset, phiên bản CouchDB và cấu hình
+máy khi đưa số liệu vào báo cáo. Dữ liệu seed nhỏ chỉ kiểm chứng tính đúng, không
+đủ để kết luận hiệu năng ở quy mô production.
+
+Kiểm chứng local ngày 2026-12-02: `_explain` chọn `idx_documents_type` cho
+selector `{ "type": "product" }`; Mango trả về cùng số lượng product với
+`_all_docs`. Dataset local chỉ có 2 product nên thời gian đo gần như mức overhead
+của HTTP, không dùng để kết luận Mango nhanh hơn. Cần tăng dataset trước khi đưa
+so sánh hiệu năng vào kết luận báo cáo.
+
+## Consistency and conflict handling
+
+CouchDB dùng optimistic concurrency thông qua `_rev`. Khi hai client cập nhật
+cùng revision, lần ghi sau có thể nhận `409 Conflict`; ứng dụng phải tải bản mới
+và xử lý xung đột thay vì ghi đè mù. Bulk writes cũng cần kiểm tra từng kết quả
+trả về vì một phần document có thể thất bại.
+
+Hiện tại frontend gọi REST API và dùng session cookie; dự án **chưa triển khai
+PouchDB, replication hoặc offline-first sync**. Không nên trình bày đồng bộ
+offline là chức năng hiện có.
 
 ## Sample data
 

@@ -40,10 +40,10 @@ public class AuthService {
 
         String inputUsername = username.trim();
 
-        List<Map<String, Object>> documents =
-                couchDbClient.getAllDocuments();
+        List<Map<String, Object>> accounts =
+                couchDbClient.getDocumentsByType("user");
 
-        if (documents == null || documents.isEmpty()) {
+        if (accounts.isEmpty()) {
             throw new IllegalArgumentException(
                     "Hệ thống chưa có tài khoản đăng nhập."
             );
@@ -52,14 +52,9 @@ public class AuthService {
         Map<String, Object> account = null;
 
         // Tìm tài khoản.
-        for (Map<String, Object> document : documents) {
+        for (Map<String, Object> document : accounts) {
 
             if (document == null) {
-                continue;
-            }
-
-            if (!"user".equalsIgnoreCase(
-                    getValue(document, "type"))) {
                 continue;
             }
 
@@ -114,7 +109,7 @@ public class AuthService {
 
         // Tìm nhân viên.
         Map<String, Object> employee =
-                findEmployee(documents, employeeId);
+                findEmployee(couchDbClient.getDocumentsByType("employee"), employeeId);
 
         if (employee == null) {
             throw new IllegalArgumentException(
@@ -188,9 +183,9 @@ public class AuthService {
         }
 
         // Không cho phép mật khẩu mới quá ngắn.
-        if (newPassword.length() < 8) {
+        if (!isStrongPassword(newPassword)) {
             throw new IllegalArgumentException(
-                    "Mật khẩu mới phải có ít nhất 8 ký tự."
+                    "Mật khẩu mới phải có 8-72 ký tự, gồm chữ hoa, chữ thường và số."
             );
         }
 
@@ -296,6 +291,15 @@ public class AuthService {
                 && hash.matches(
                 "^\\$2[aby]\\$\\d{2}\\$[./A-Za-z0-9]{53}$"
         );
+    }
+
+    private boolean isStrongPassword(String password) {
+        return password != null
+                && password.length() >= 8
+                && password.length() <= 72
+                && password.matches(".*[a-z].*")
+                && password.matches(".*[A-Z].*")
+                && password.matches(".*\\d.*");
     }
 
     // =========================================

@@ -2,6 +2,7 @@
 package com.beautyshop.appointment;
 
 import com.beautyshop.auth.dto.LoginResponse;
+import com.beautyshop.couchdb.CouchDbClient;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -20,22 +21,21 @@ import org.springframework.web.client.RestClientResponseException;
 
 @RestController
 @RequestMapping("/api/appointments")
-@CrossOrigin(origins = {
-    "http://localhost:5500",
-    "http://127.0.0.1:5500"
-})
 public class AppointmentController {
 
     private final RestClient couchClient;
+    private final CouchDbClient couchDb;
     private final String database;
 
     public AppointmentController(
             @Value("${couchdb.url:http://localhost:5984}") String couchUrl,
             @Value("${couchdb.database:beautyshop}") String database,
             @Value("${couchdb.username:admin}") String username,
-            @Value("${couchdb.password:}") String password) {
+            @Value("${couchdb.password:}") String password,
+            CouchDbClient couchDb) {
 
         this.database = database;
+        this.couchDb = couchDb;
 
         this.couchClient = RestClient.builder()
                 .baseUrl(couchUrl + "/" + database)
@@ -51,37 +51,21 @@ public class AppointmentController {
 
         LoginResponse.UserInfo user = currentUser(request);
 
-        Map<?, ?> response = couchClient.get()
-                .uri("/_all_docs?include_docs=true")
-                .retrieve()
-                .body(Map.class);
-
-        List<Map<String, Object>> appointments =
-                new ArrayList<>();
-
-        if (response == null || !(response.get("rows") instanceof List<?> rows)) {
-            return appointments;
+        Map<String, Object> selector = new LinkedHashMap<>();
+        selector.put("type", "appointment");
+        if (user != null
+                && ("manager".equalsIgnoreCase(user.role())
+                || "staff".equalsIgnoreCase(user.role()))) {
+            selector.put("branch_id", user.branchId());
+        }
+        if (user != null && "staff".equalsIgnoreCase(user.role())) {
+            selector.put("employee_id", user.employeeId());
         }
 
-        for (Object item : rows) {
-            if (!(item instanceof Map<?, ?> row)) {
-                continue;
-            }
-
-            Object docObject = row.get("doc");
-
-            if (docObject instanceof Map<?, ?> doc
-                    && "appointment".equals(doc.get("type"))) {
-
-                Map<String, Object> appointment = toMap(doc);
-
-                if (canAccessAppointment(appointment, user)) {
-                    appointments.add(appointment);
-                }
-            }
-        }
-
-        return appointments;
+        return couchDb.findDocuments(selector)
+                .stream()
+                .filter(appointment -> canAccessAppointment(appointment, user))
+                .toList();
     }
 
     // Xem một lịch hẹn theo CouchDB _id
@@ -414,23 +398,8 @@ public class AppointmentController {
             String employeeId,
             String branchId) {
 
-        Map<?, ?> response = couchClient.get()
-                .uri("/_all_docs?include_docs=true")
-                .retrieve()
-                .body(Map.class);
-
-        if (response == null || !(response.get("rows") instanceof List<?> rows)) {
-            return false;
-        }
-
-        for (Object item : rows) {
-            if (!(item instanceof Map<?, ?> row)
-                    || !(row.get("doc") instanceof Map<?, ?> doc)) {
-                continue;
-            }
-
-            if ("employee".equals(doc.get("type"))
-                    && (employeeId.equals(stringValue(doc.get("employee_id")))
+        for (Map<String, Object> doc : couchDb.getDocumentsByType("employee")) {
+            if ((employeeId.equals(stringValue(doc.get("employee_id")))
                     || employeeId.equals(stringValue(doc.get("_id"))))
                     && branchId.equals(stringValue(doc.get("branch_id")))) {
                 return true;

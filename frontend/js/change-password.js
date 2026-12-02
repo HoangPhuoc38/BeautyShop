@@ -1,7 +1,7 @@
 
 "use strict";
 
-const AUTH_API = "http://127.0.0.1:8080/api/auth";
+const AUTH_API = (window.BEAUTYSHOP_API_BASE + '/api/auth');
 
 document.addEventListener("DOMContentLoaded", () => {
 

@@ -12,13 +12,6 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/products")
-@CrossOrigin(
-    origins = {
-        "http://localhost:5500",
-        "http://127.0.0.1:5500"
-    },
-    allowCredentials = "true"
-)
 public class ProductController {
 
     private final ProductService productService;

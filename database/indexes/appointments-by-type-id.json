@@ -1,0 +1,10 @@
+{
+  "index": {
+    "fields": [
+      "type",
+      "appointment_id"
+    ]
+  },
+  "name": "idx_appointments_type_appointment_id",
+  "type": "json"
+}

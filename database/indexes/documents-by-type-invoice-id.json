@@ -1,0 +1,10 @@
+{
+  "index": {
+    "fields": [
+      "type",
+      "invoice_id"
+    ]
+  },
+  "name": "idx_documents_type_invoice_id",
+  "type": "json"
+}

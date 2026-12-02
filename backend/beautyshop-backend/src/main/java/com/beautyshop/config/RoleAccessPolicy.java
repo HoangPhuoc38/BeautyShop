@@ -106,6 +106,15 @@ public final class RoleAccessPolicy {
                 return false;
             }
 
+            if (path.equals("/api/data/backup")
+                    || path.equals("/api/data/backups")
+                    || path.startsWith("/api/data/backups/")
+                    || path.equals("/api/data/restore")) {
+                return "GET".equals(method)
+                        || "POST".equals(method)
+                        || "DELETE".equals(method);
+            }
+
             if ("GET".equals(method) && "/api/data/overview".equals(path)) {
                 return true;
             }

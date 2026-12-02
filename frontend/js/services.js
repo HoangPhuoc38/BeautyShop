@@ -5,8 +5,8 @@
 // 1. CẤU HÌNH API
 // ============================================
 
-const API_URL = "http://127.0.0.1:8080/api/services";
-const AUTH_API_URL = "http://127.0.0.1:8080/api/auth/me";
+const API_URL = (window.BEAUTYSHOP_API_BASE + '/api/services');
+const AUTH_API_URL = (window.BEAUTYSHOP_API_BASE + '/api/auth/me');
 
 const $ = (id) => document.getElementById(id);
 

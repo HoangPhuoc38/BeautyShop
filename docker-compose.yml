@@ -1,0 +1,77 @@
+services:
+  couchdb:
+    image: couchdb:3.4.3
+    restart: unless-stopped
+    environment:
+      COUCHDB_USER: ${COUCHDB_ADMIN_USERNAME:?Set COUCHDB_ADMIN_USERNAME in .env}
+      COUCHDB_PASSWORD: ${COUCHDB_ADMIN_PASSWORD:?Set COUCHDB_ADMIN_PASSWORD in .env}
+      COUCHDB_SECRET: ${COUCHDB_SECRET:?Set COUCHDB_SECRET in .env}
+    volumes:
+      - couchdb_data:/opt/couchdb/data
+    networks:
+      - data
+
+  couchdb-init:
+    image: python:3.12-alpine
+    restart: "no"
+    depends_on:
+      - couchdb
+    environment:
+      COUCHDB_URL: http://couchdb:5984
+      COUCHDB_ADMIN_USERNAME: ${COUCHDB_ADMIN_USERNAME:?Set COUCHDB_ADMIN_USERNAME in .env}
+      COUCHDB_ADMIN_PASSWORD: ${COUCHDB_ADMIN_PASSWORD:?Set COUCHDB_ADMIN_PASSWORD in .env}
+      COUCHDB_APP_USERNAME: ${COUCHDB_APP_USERNAME:?Set COUCHDB_APP_USERNAME in .env}
+      COUCHDB_APP_PASSWORD: ${COUCHDB_APP_PASSWORD:?Set COUCHDB_APP_PASSWORD in .env}
+      COUCHDB_DATABASE: ${COUCHDB_DATABASE:-beauty_shop}
+    volumes:
+      - ./deploy/init-couchdb.py:/app/init-couchdb.py:ro
+      - ./database/indexes:/app/indexes:ro
+      - ./database/seed:/app/seed:ro
+    command: ["python", "/app/init-couchdb.py"]
+    networks:
+      - data
+
+  backend:
+    build:
+      context: ./backend/beautyshop-backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      couchdb-init:
+        condition: service_completed_successfully
+    environment:
+      COUCHDB_URL: http://couchdb:5984
+      COUCHDB_USERNAME: ${COUCHDB_APP_USERNAME:?Set COUCHDB_APP_USERNAME in .env}
+      COUCHDB_PASSWORD: ${COUCHDB_APP_PASSWORD:?Set COUCHDB_APP_PASSWORD in .env}
+      COUCHDB_DATABASE: ${COUCHDB_DATABASE:-beauty_shop}
+      BEAUTYSHOP_CORS_ALLOWED_ORIGINS: http://localhost:${WEB_PORT:-8081},http://127.0.0.1:${WEB_PORT:-8081}
+      BEAUTYSHOP_COOKIE_SECURE: ${BEAUTYSHOP_COOKIE_SECURE:-false}
+      BEAUTYSHOP_BACKUP_DIR: /app/database/backups
+      BEAUTYSHOP_BOOTSTRAP_ADMIN_ENABLED: ${BEAUTYSHOP_BOOTSTRAP_ADMIN_ENABLED:-true}
+      BEAUTYSHOP_BOOTSTRAP_ADMIN_USERNAME: ${BEAUTYSHOP_BOOTSTRAP_ADMIN_USERNAME:?Set BEAUTYSHOP_BOOTSTRAP_ADMIN_USERNAME in .env}
+      BEAUTYSHOP_BOOTSTRAP_ADMIN_PASSWORD: ${BEAUTYSHOP_BOOTSTRAP_ADMIN_PASSWORD:?Set BEAUTYSHOP_BOOTSTRAP_ADMIN_PASSWORD in .env}
+    volumes:
+      - ./database/backups:/app/database/backups
+    networks:
+      - app
+      - data
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/frontend.Dockerfile
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8081}:80"
+    networks:
+      - app
+
+volumes:
+  couchdb_data:
+
+networks:
+  app:
+  data:
+    internal: true

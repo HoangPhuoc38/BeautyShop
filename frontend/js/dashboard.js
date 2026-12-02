@@ -6,11 +6,11 @@
 // =====================================================
 
 const API = {
-    products: "http://127.0.0.1:8080/api/products",
-    customers: "http://127.0.0.1:8080/api/customers",
-    services: "http://127.0.0.1:8080/api/services",
-    appointments: "http://127.0.0.1:8080/api/appointments",
-    payments: "http://127.0.0.1:8080/api/payments"
+    products: (window.BEAUTYSHOP_API_BASE + '/api/products'),
+    customers: (window.BEAUTYSHOP_API_BASE + '/api/customers'),
+    services: (window.BEAUTYSHOP_API_BASE + '/api/services'),
+    appointments: (window.BEAUTYSHOP_API_BASE + '/api/appointments'),
+    payments: (window.BEAUTYSHOP_API_BASE + '/api/payments')
 };
 
 // =====================================================
@@ -30,7 +30,7 @@ let dashboardRole = "staff";
 
 async function loadDashboardRole() {
     try {
-        const response = await fetch("http://127.0.0.1:8080/api/auth/me", {
+        const response = await fetch((window.BEAUTYSHOP_API_BASE + '/api/auth/me'), {
             credentials: "include",
             headers: { Accept: "application/json" }
         });

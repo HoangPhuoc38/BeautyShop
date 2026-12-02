@@ -269,7 +269,8 @@ public class InvoicePaymentService {
             LoginResponse.UserInfo user) {
 
         List<Map<String, Object>> documents =
-                couchDb.getAllDocuments();
+                new ArrayList<>(couchDb.getDocumentsByType("invoice"));
+        documents.addAll(couchDb.getDocumentsByType("payment_transaction"));
 
         Map<String, Map<String, Object>> invoices =
                 new HashMap<>();
@@ -688,18 +689,11 @@ public class InvoicePaymentService {
                 ensureInvoiceAccess(invoice, user);
 
         List<Map<String, Object>> history =
-                couchDb.getAllDocuments()
+                couchDb.findDocuments(Map.of(
+                                "type", "payment_transaction",
+                                "invoice_id", invoiceId
+                        ))
                         .stream()
-                        .filter(doc ->
-                                "payment_transaction".equals(
-                                        doc.get("type")
-                                )
-                        )
-                        .filter(doc ->
-                                invoiceId.equals(
-                                        text(doc.get("invoice_id"))
-                                )
-                        )
                         .sorted(
                                 Comparator.comparing(
                                         doc -> text(doc.get("created_at"))
@@ -761,14 +755,11 @@ public class InvoicePaymentService {
      */
     private Map<String, Object> findInvoice(String invoiceId) {
 
-        return couchDb.getAllDocuments()
+        return couchDb.findDocuments(Map.of(
+                        "type", "invoice",
+                        "invoice_id", invoiceId
+                ))
                 .stream()
-                .filter(doc ->
-                        "invoice".equals(doc.get("type"))
-                )
-                .filter(doc ->
-                        invoiceId.equals(text(doc.get("invoice_id")))
-                )
                 .findFirst()
                 .orElse(null);
     }

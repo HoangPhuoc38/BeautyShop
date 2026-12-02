@@ -53,3 +53,8 @@ Frontend chạy bằng Live Server ở `http://127.0.0.1:5500` hoặc `http://lo
 ## 5. CouchDB
 
 Dữ liệu dùng document JSON và trường `type` để phân loại. `_id` là định danh, `_rev` là revision do CouchDB cấp. Không tự tạo `_rev` và không ghi đè document hiện có khi seed dữ liệu.
+
+Backend sử dụng Mango `_find` và index JSON cho các truy vấn nghiệp vụ phổ biến.
+`_all_docs` được giữ cho backup/restore hoặc thao tác cần toàn bộ database.
+Frontend hiện không có local database hoặc replication; do đó hệ thống cần kết
+nối Backend/CouchDB để làm việc và không được xem là offline-first.

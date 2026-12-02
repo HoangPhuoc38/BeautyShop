@@ -31,27 +31,20 @@ public class UserAccountService {
     }
 
     public List<Map<String, Object>> getAccounts() {
-        List<Map<String, Object>> documents = couchDb.getAllDocuments();
         Map<String, Map<String, Object>> employees = new HashMap<>();
 
-        for (Map<String, Object> document : documents) {
-            if (!"employee".equals(document.get("type"))) {
-                continue;
-            }
-
+        for (Map<String, Object> document : couchDb.getDocumentsByType("employee")) {
             employees.put(text(document.get("employee_id")), document);
             employees.put(text(document.get("_id")), document);
         }
 
         List<Map<String, Object>> result = new ArrayList<>();
 
-        for (Map<String, Object> document : documents) {
-            if ("user".equals(document.get("type"))) {
-                result.add(toSafeAccount(
-                        document,
-                        employees.get(text(document.get("employee_id")))
-                ));
-            }
+        for (Map<String, Object> document : couchDb.getDocumentsByType("user")) {
+            result.add(toSafeAccount(
+                    document,
+                    employees.get(text(document.get("employee_id")))
+            ));
         }
 
         return result;
@@ -90,11 +83,7 @@ public class UserAccountService {
 
         validatePassword(temporaryPassword);
 
-        for (Map<String, Object> document : couchDb.getAllDocuments()) {
-            if (!"user".equals(document.get("type"))) {
-                continue;
-            }
-
+        for (Map<String, Object> document : couchDb.getDocumentsByType("user")) {
             if (employeeId.equals(text(document.get("employee_id")))) {
                 throw new ResponseStatusException(
                         HttpStatus.CONFLICT,
@@ -241,9 +230,8 @@ public class UserAccountService {
 
         String username = text(employee.get("username"));
 
-        for (Map<String, Object> document : couchDb.getAllDocuments()) {
-            if ("user".equals(document.get("type"))
-                    && !text(account.get("_id")).equals(text(document.get("_id")))
+        for (Map<String, Object> document : couchDb.getDocumentsByType("user")) {
+            if (!text(account.get("_id")).equals(text(document.get("_id")))
                     && username.equalsIgnoreCase(text(document.get("username")))) {
                 throw new ResponseStatusException(
                         HttpStatus.CONFLICT,
@@ -275,8 +263,7 @@ public class UserAccountService {
     }
 
     private long countActiveAdmins() {
-        return couchDb.getAllDocuments().stream()
-                .filter(document -> "user".equals(document.get("type")))
+        return couchDb.getDocumentsByType("user").stream()
                 .filter(document -> "admin".equals(text(document.get("role"))))
                 .filter(document -> "active".equals(text(document.get("status"))))
                 .count();
@@ -285,11 +272,7 @@ public class UserAccountService {
     private String nextUserCode() {
         int maxNumber = 0;
 
-        for (Map<String, Object> document : couchDb.getAllDocuments()) {
-            if (!"user".equals(document.get("type"))) {
-                continue;
-            }
-
+        for (Map<String, Object> document : couchDb.getDocumentsByType("user")) {
             String code = text(document.get("user_id"));
 
             if (code.isBlank()) {
@@ -324,16 +307,14 @@ public class UserAccountService {
     }
 
     private Map<String, Object> findAccountByEmployee(String employeeId) {
-        return couchDb.getAllDocuments().stream()
-                .filter(document -> "user".equals(document.get("type")))
+        return couchDb.getDocumentsByType("user").stream()
                 .filter(document -> employeeId.equals(text(document.get("employee_id"))))
                 .findFirst()
                 .orElse(null);
     }
 
     private Map<String, Object> findEmployee(String id) {
-        return couchDb.getAllDocuments().stream()
-                .filter(document -> "employee".equals(document.get("type")))
+        return couchDb.getDocumentsByType("employee").stream()
                 .filter(document -> id.equals(text(document.get("employee_id")))
                         || id.equals(text(document.get("_id"))))
                 .findFirst()
@@ -361,9 +342,14 @@ public class UserAccountService {
     }
 
     private void validatePassword(String password) {
-        if (password.length() < 8 || password.length() > 72) {
+        if (password == null
+                || password.length() < 8
+                || password.length() > 72
+                || !password.matches(".*[a-z].*")
+                || !password.matches(".*[A-Z].*")
+                || !password.matches(".*\\d.*")) {
             throw badRequest(
-                    "Mật khẩu tạm phải dài từ 8 đến 72 ký tự."
+                    "Mật khẩu tạm phải dài 8-72 ký tự, gồm chữ hoa, chữ thường và số."
             );
         }
     }

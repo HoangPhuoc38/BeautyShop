@@ -1,0 +1,10 @@
+{
+  "index": {
+    "fields": [
+      "type",
+      "product_id"
+    ]
+  },
+  "name": "idx_products_type_product_id",
+  "type": "json"
+}

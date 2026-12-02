@@ -1,6 +1,7 @@
 
 package com.beautyshop.service;
 
+import com.beautyshop.couchdb.CouchDbClient;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;
@@ -20,13 +21,10 @@ import org.springframework.web.util.UriUtils;
 
 @RestController
 @RequestMapping("/api/services")
-@CrossOrigin(origins = {
-    "http://localhost:5500",
-    "http://127.0.0.1:5500"
-})
 public class ServiceController {
 
     private final RestClient restClient;
+    private final CouchDbClient couchDb;
     private final String couchDbUrl;
     private final String database;
     private final String authorization;
@@ -35,8 +33,10 @@ public class ServiceController {
             @Value("${couchdb.url:http://localhost:5984}") String couchDbUrl,
             @Value("${couchdb.database:beautyshop}") String database,
             @Value("${couchdb.username:admin}") String username,
-            @Value("${couchdb.password:password}") String password) {
+            @Value("${couchdb.password:password}") String password,
+            CouchDbClient couchDb) {
 
+        this.couchDb = couchDb;
         this.couchDbUrl = couchDbUrl.replaceAll("/+$", "");
         this.database = database;
 
@@ -78,26 +78,10 @@ public class ServiceController {
         }
     }
 
-    @SuppressWarnings("unchecked")
     private List<BeautyService> getAllServices() {
         try {
-            Map<String, Object> response = authorized(
-                restClient.get().uri(databaseUrl() + "/_all_docs?include_docs=true")
-            ).retrieve().body(Map.class);
-
             List<BeautyService> services = new ArrayList<>();
-            if (response == null) return services;
-
-            Object rowsObject = response.get("rows");
-            if (!(rowsObject instanceof List<?> rows)) return services;
-
-            for (Object item : rows) {
-                if (!(item instanceof Map<?, ?> row)) continue;
-
-                Object docObject = row.get("doc");
-                if (!(docObject instanceof Map<?, ?> doc)) continue;
-
-                if (!"service".equals(doc.get("type"))) continue;
+            for (Map<String, Object> doc : couchDb.getDocumentsByType("service")) {
 
                 BeautyService service = new BeautyService();
                 service.setId(stringValue(doc.get("_id")));

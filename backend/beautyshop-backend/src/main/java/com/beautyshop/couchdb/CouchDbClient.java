@@ -7,11 +7,14 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 @Component
 public class CouchDbClient {
+
+    private static final int MANGO_PAGE_SIZE = 500;
 
     private final RestClient client;
     private final String database;
@@ -80,6 +83,72 @@ public class CouchDbClient {
         }
 
         return result;
+    }
+
+    public List<Map<String, Object>> getDocumentsByType(String type) {
+        if (type == null || type.isBlank()) {
+            throw new IllegalArgumentException("Document type không được để trống.");
+        }
+
+        return findDocuments(Map.of("type", type));
+    }
+
+    @SuppressWarnings("unchecked")
+    public List<Map<String, Object>> findDocuments(
+            Map<String, Object> selector) {
+
+        if (selector == null || selector.isEmpty()) {
+            throw new IllegalArgumentException("Mango selector không được để trống.");
+        }
+
+        List<Map<String, Object>> documents = new ArrayList<>();
+        String bookmark = null;
+
+        while (true) {
+            Map<String, Object> query = new LinkedHashMap<>();
+            query.put("selector", selector);
+            query.put("limit", MANGO_PAGE_SIZE);
+            if (bookmark != null) {
+                query.put("bookmark", bookmark);
+            }
+
+            Map<String, Object> response = client.post()
+                    .uri("/{db}/_find", database)
+                    .body(query)
+                    .retrieve()
+                    .body(Map.class);
+
+            if (response == null) {
+                throw new IllegalStateException("CouchDB trả về response Mango rỗng.");
+            }
+
+            Object rowsValue = response.get("docs");
+            if (!(rowsValue instanceof List<?> rows)) {
+                throw new IllegalStateException("CouchDB response Mango thiếu danh sách docs.");
+            }
+
+            for (Object value : rows) {
+                if (value instanceof Map<?, ?> document) {
+                    documents.add((Map<String, Object>) document);
+                }
+            }
+
+            Object nextBookmarkValue = response.get("bookmark");
+            String nextBookmark = nextBookmarkValue instanceof String value
+                    ? value
+                    : null;
+
+            if (rows.size() < MANGO_PAGE_SIZE) {
+                return documents;
+            }
+            if (nextBookmark == null || nextBookmark.isBlank()
+                    || nextBookmark.equals(bookmark)) {
+                throw new IllegalStateException(
+                        "CouchDB Mango pagination không trả bookmark tiến triển."
+                );
+            }
+            bookmark = nextBookmark;
+        }
     }
 
     // =========================================

@@ -13,12 +13,21 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
 
     private final AuthService authService;
+    private final ConcurrentHashMap<String, AtomicInteger> failedLogins =
+            new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, Long> lockedUntil =
+            new ConcurrentHashMap<>();
+
+    private static final int MAX_FAILED_LOGIN_ATTEMPTS = 5;
+    private static final long LOGIN_LOCKOUT_MILLIS = 15 * 60 * 1000;
 
     public AuthController(AuthService authService) {
         this.authService = authService;
@@ -34,10 +43,30 @@ public class AuthController {
             HttpServletRequest httpRequest) {
 
         try {
+            String usernameKey = loginKey(request);
+            long now = System.currentTimeMillis();
+            Long locked = lockedUntil.get(usernameKey);
+
+            if (locked != null && locked > now) {
+                long remainingMinutes = (locked - now + 59_999) / 60_000;
+                return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS).body(Map.of(
+                        "success", false,
+                        "message", "Tài khoản tạm khóa do đăng nhập sai quá nhiều. Thử lại sau "
+                                + remainingMinutes + " phút."
+                ));
+            }
+
+            if (locked != null) {
+                lockedUntil.remove(usernameKey);
+                failedLogins.remove(usernameKey);
+            }
+
             LoginResponse.UserInfo user = authService.login(
                     request.username(),
                     request.password()
             );
+            failedLogins.remove(usernameKey);
+            lockedUntil.remove(usernameKey);
 
             // Hủy Session cũ.
             HttpSession oldSession =
@@ -71,6 +100,17 @@ public class AuthController {
             );
 
         } catch (IllegalArgumentException e) {
+            String usernameKey = loginKey(request);
+            int attempts = failedLogins
+                    .computeIfAbsent(usernameKey, key -> new AtomicInteger())
+                    .incrementAndGet();
+
+            if (attempts >= MAX_FAILED_LOGIN_ATTEMPTS) {
+                lockedUntil.put(
+                        usernameKey,
+                        System.currentTimeMillis() + LOGIN_LOCKOUT_MILLIS
+                );
+            }
 
             return ResponseEntity
                     .status(HttpStatus.UNAUTHORIZED)
@@ -244,5 +284,12 @@ public class AuthController {
                         "message", "Đã đăng xuất."
                 )
         );
+    }
+
+    private String loginKey(LoginRequest request) {
+        if (request == null || request.username() == null) {
+            return "";
+        }
+        return request.username().trim().toLowerCase(java.util.Locale.ROOT);
     }
 }

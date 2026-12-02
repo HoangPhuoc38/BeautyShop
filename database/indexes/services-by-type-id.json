@@ -1,0 +1,10 @@
+{
+  "index": {
+    "fields": [
+      "type",
+      "service_id"
+    ]
+  },
+  "name": "idx_services_type_service_id",
+  "type": "json"
+}

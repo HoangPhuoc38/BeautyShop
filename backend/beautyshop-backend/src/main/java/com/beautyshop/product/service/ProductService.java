@@ -45,28 +45,8 @@ public class ProductService {
 
     public List<Map<String, Object>> getAllProducts() {
 
-        List<Map<String, Object>> documents =
-            couchDbClient.getAllDocuments();
-
         List<Map<String, Object>> products =
-            new ArrayList<>();
-
-        if (documents == null) {
-            return products;
-        }
-
-        for (Map<String, Object> document : documents) {
-
-            if (document == null) {
-                continue;
-            }
-
-            if ("product".equalsIgnoreCase(
-                    String.valueOf(document.get("type")))) {
-
-                products.add(document);
-            }
-        }
+            new ArrayList<>(couchDbClient.getDocumentsByType("product"));
 
         products.sort(
             Comparator.comparing(

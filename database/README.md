@@ -27,7 +27,17 @@ Các script PowerShell bên dưới tự đọc `backend/.env`; không cần ghi
 .\database\scripts\create-indexes.ps1
 ```
 
-Index giúp các truy vấn Mango theo `type`, `status`, `category`, `membership` và `branch_id` có thể sử dụng index phù hợp. Một số Service hiện tại vẫn duyệt `_all_docs`; việc tạo index không tự động chuyển các truy vấn đó sang Mango.
+Backend dùng Mango `_find` cho các luồng nghiệp vụ được liệt kê trong
+[docs/DATABASE.md](../docs/DATABASE.md). Index được tạo theo selector thực tế:
+type discriminator, customer/invoice ID, chi nhánh/nhân viên và loyalty
+transaction. Tạo index không tự động thay thế `_all_docs`; backup toàn database
+vẫn cần quét toàn bộ document.
+
+Để kiểm tra index đang được chọn và đo truy vấn với dữ liệu hiện có:
+
+```powershell
+.\database\scripts\benchmark-mango.ps1
+```
 
 ## Nhập dữ liệu mẫu
 

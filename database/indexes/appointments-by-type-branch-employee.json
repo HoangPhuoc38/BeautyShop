@@ -1,0 +1,11 @@
+{
+  "index": {
+    "fields": [
+      "type",
+      "branch_id",
+      "employee_id"
+    ]
+  },
+  "name": "idx_appointments_type_branch_employee",
+  "type": "json"
+}

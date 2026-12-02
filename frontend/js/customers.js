@@ -20,8 +20,8 @@ function escapeHTML(value) {
 // 1. CẤU HÌNH API
 // =====================================================
 
-const CUSTOMER_API_URL = "http://127.0.0.1:8080/api/customers";
-const AUTH_ME_URL = "http://127.0.0.1:8080/api/auth/me";
+const CUSTOMER_API_URL = (window.BEAUTYSHOP_API_BASE + '/api/customers');
+const AUTH_ME_URL = (window.BEAUTYSHOP_API_BASE + '/api/auth/me');
 
 // Dữ liệu khách hàng hiện tại.
 let customerList = [];

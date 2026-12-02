@@ -15,6 +15,16 @@ public class CouchDbConfig {
             @Value("${couchdb.username}") String username,
             @Value("${couchdb.password}") String password) {
 
+        if (url == null || url.isBlank()) {
+            throw new IllegalStateException("COUCHDB_URL chưa được cấu hình.");
+        }
+        if (username == null || username.isBlank()) {
+            throw new IllegalStateException("COUCHDB_USERNAME chưa được cấu hình.");
+        }
+        if (password == null || password.isBlank()) {
+            throw new IllegalStateException("COUCHDB_PASSWORD chưa được cấu hình.");
+        }
+
         return RestClient.builder()
                 .baseUrl(url)
                 .defaultHeaders(headers ->

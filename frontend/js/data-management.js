@@ -1,6 +1,6 @@
 "use strict";
 
-const API_BASE = "http://127.0.0.1:8080/api";
+const API_BASE = (window.BEAUTYSHOP_API_BASE + '/api');
 const DATA_API = `${API_BASE}/data`;
 const AUTH_API = `${API_BASE}/auth/me`;
 

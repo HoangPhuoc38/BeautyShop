@@ -1,0 +1,13 @@
+.git
+.env
+.env.*
+**/.env
+**/.env.*
+**/target
+**/node_modules
+database/backups
+docs
+scripts
+*.ps1
+backend
+database
