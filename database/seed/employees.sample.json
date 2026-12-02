@@ -3,7 +3,7 @@
     {
       "_id": "sample_emp001",
       "type": "employee",
-      "employee_id": "SAMPLE-EMP-001",
+      "employee_id": "NV01",
       "full_name": "Nhân viên mẫu A",
       "username": "sample.staff",
       "role": "staff",

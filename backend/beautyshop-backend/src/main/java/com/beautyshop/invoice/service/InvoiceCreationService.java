@@ -111,50 +111,30 @@ public class InvoiceCreationService {
                 String employeeId = clean(request.employeeId());
                 String branchId = clean(request.branchId());
 
-                if ("staff".equals(role) || "manager".equals(role)) {
-                        branchId = clean(user.branchId());
+                if ("staff".equals(role)) {
+                    branchId = clean(user.branchId());
 
-                        if (branchId.isBlank()) {
-                                throw badRequest("Tài khoản chưa được gán chi nhánh.");
-                        }
+                    if (branchId.isBlank()) {
+                        throw badRequest("Tài khoản chưa được gán chi nhánh.");
+                    }
 
-                        if (appointment != null
-                                        && !branchId.equals(clean(appointment.get("branch_id")))) {
-                                throw new ResponseStatusException(
-                                                HttpStatus.FORBIDDEN,
-                                                "Không thể tạo hóa đơn cho lịch hẹn ngoài chi nhánh của bạn."
-                                );
-                        }
+                    if (appointment != null
+                            && !branchId.equals(clean(appointment.get("branch_id")))) {
+                        throw new ResponseStatusException(
+                                HttpStatus.FORBIDDEN,
+                                "Không thể tạo hóa đơn cho lịch hẹn ngoài chi nhánh của bạn."
+                        );
+                    }
 
-                        if ("staff".equals(role)) {
-                                employeeId = clean(user.employeeId());
+                    employeeId = clean(user.employeeId());
 
-                                if (appointment != null
-                                                && !employeeId.equals(clean(appointment.get("employee_id")))) {
-                                        throw new ResponseStatusException(
-                                                        HttpStatus.FORBIDDEN,
-                                                        "Chỉ có thể tạo hóa đơn cho lịch hẹn được giao cho bạn."
-                                        );
-                                }
-                        } else if (employeeId.isBlank() && appointment != null) {
-                                employeeId = clean(appointment.get("employee_id"));
-                        }
-
-                        if ("manager".equals(role) && !employeeId.isBlank()) {
-                                Map<String, Object> employee = findByBusinessId(
-                                                "employee",
-                                                "employee_id",
-                                                employeeId
-                                );
-
-                                if (employee == null
-                                                || !branchId.equals(clean(employee.get("branch_id")))) {
-                                        throw new ResponseStatusException(
-                                                        HttpStatus.FORBIDDEN,
-                                                        "Chỉ có thể lập hóa đơn cho nhân viên thuộc chi nhánh của bạn."
-                                        );
-                                }
-                        }
+                    if (appointment != null
+                            && !employeeId.equals(clean(appointment.get("employee_id")))) {
+                        throw new ResponseStatusException(
+                                HttpStatus.FORBIDDEN,
+                                "Chỉ có thể tạo hóa đơn cho lịch hẹn được giao cho bạn."
+                        );
+                    }
                 }
 
         // 3. Lấy danh sách sản phẩm/dịch vụ từ request.

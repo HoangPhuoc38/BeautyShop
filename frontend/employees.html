@@ -235,7 +235,7 @@
                             type="button"
                             class="btn btn-refresh"
                             data-export-csv="employees"
-                            data-manager-action
+                            data-admin-action
                             hidden>
                             <span>⇩</span>
                             Xuất CSV
@@ -305,9 +305,9 @@
                         <div class="stat-icon stat-icon-gold">♛</div>
 
                         <div class="stat-content">
-                            <span>Quản lý</span>
-                            <strong id="managerEmployees">0</strong>
-                            <small>Nhân viên có chức vụ quản lý</small>
+                            <span>Quản trị viên</span>
+                            <strong id="adminEmployees">0</strong>
+                            <small>Nhân viên có quyền quản trị</small>
                         </div>
                     </div>
 
@@ -495,7 +495,6 @@
 
                                 <select id="role" required>
                                     <option value="staff">Nhân viên</option>
-                                    <option value="manager">Quản lý</option>
                                     <option value="admin">Quản trị viên</option>
                                 </select>
                             </div>
@@ -581,7 +580,6 @@
                         <select id="roleFilter">
                             <option value="">Tất cả chức vụ</option>
                             <option value="admin">Quản trị viên</option>
-                            <option value="manager">Quản lý</option>
                             <option value="staff">Nhân viên</option>
                         </select>
 

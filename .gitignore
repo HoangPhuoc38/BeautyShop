@@ -45,3 +45,7 @@ coverage/
 .parcel-cache/
 .vite/
 dist/
+
+# Python caches
+__pycache__/
+*.py[cod]

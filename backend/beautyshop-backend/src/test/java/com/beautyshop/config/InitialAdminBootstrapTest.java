@@ -7,7 +7,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import java.util.List;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -33,12 +32,14 @@ class InitialAdminBootstrapTest {
                 org.mockito.ArgumentMatchers.eq("bootstrap_employee_admin"),
                 org.mockito.ArgumentMatchers.argThat(
                         doc -> "employee".equals(doc.get("type"))
+                                && "AD".equals(doc.get("employee_id"))
                 )
         );
         verify(couchDb).saveDocument(
                 org.mockito.ArgumentMatchers.eq("bootstrap_admin_demo.admin"),
                 org.mockito.ArgumentMatchers.argThat(doc ->
                         "admin".equals(doc.get("role"))
+                                && "AD".equals(doc.get("employee_id"))
                                 && Boolean.TRUE.equals(doc.get("must_change_password"))
                                 && new BCryptPasswordEncoder().matches(
                                 "StrongPass123",

@@ -53,9 +53,7 @@ public class AppointmentController {
 
         Map<String, Object> selector = new LinkedHashMap<>();
         selector.put("type", "appointment");
-        if (user != null
-                && ("manager".equalsIgnoreCase(user.role())
-                || "staff".equalsIgnoreCase(user.role()))) {
+        if (user != null && "staff".equalsIgnoreCase(user.role())) {
             selector.put("branch_id", user.branchId());
         }
         if (user != null && "staff".equalsIgnoreCase(user.role())) {
@@ -388,10 +386,9 @@ public class AppointmentController {
             return false;
         }
 
-        return "manager".equalsIgnoreCase(user.role())
-                || ("staff".equalsIgnoreCase(user.role())
+        return "staff".equalsIgnoreCase(user.role())
                 && user.employeeId().equals(
-                        stringValue(appointment.get("employee_id"))));
+                        stringValue(appointment.get("employee_id")));
     }
 
     private boolean employeeBelongsToBranch(

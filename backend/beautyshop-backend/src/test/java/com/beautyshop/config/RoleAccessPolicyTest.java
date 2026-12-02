@@ -17,28 +17,32 @@ class RoleAccessPolicyTest {
                 "staff", "POST", "/api/payments/invoices/HD001/confirm", "cash"));
         assertFalse(policy.isAllowed(
                 "staff", "POST", "/api/payments/invoices/HD001/confirm", "bank_transfer"));
+        assertFalse(policy.isAllowed(
+                "staff", "POST", "/api/payments/invoices/HD001/cancel", null));
     }
 
     @Test
-    void managersCanManageCatalogButCannotManageAccountsOrEmployees() {
+    void adminCanManageCatalogAccountsAndEmployeesButStaffCannot() {
         assertTrue(policy.isAllowed(
-                "manager", "PUT", "/api/products/prd001", null));
+                "admin", "PUT", "/api/products/prd001", null));
         assertFalse(policy.isAllowed(
-                "manager", "POST", "/api/users", null));
+                "staff", "POST", "/api/products", null));
+        assertTrue(policy.isAllowed(
+                "admin", "POST", "/api/users", null));
         assertFalse(policy.isAllowed(
-                "manager", "PUT", "/api/employees/employee:1", null));
+                "staff", "POST", "/api/users", null));
+        assertFalse(policy.isAllowed(
+                "staff", "PUT", "/api/employees/employee:1", null));
     }
 
     @Test
     void onlyAdminCanRecalculateLoyalty() {
         assertFalse(policy.isAllowed(
-                "manager", "POST", "/api/loyalty/recalculate", null));
+                "staff", "POST", "/api/loyalty/recalculate", null));
         assertTrue(policy.isAllowed(
                 "admin", "POST", "/api/loyalty/recalculate", null));
         assertFalse(policy.isAllowed(
                 "staff", "GET", "/api/loyalty/customers", null));
-        assertTrue(policy.isAllowed(
-                "manager", "GET", "/api/loyalty/customers", null));
     }
 
     @Test
@@ -55,36 +59,28 @@ class RoleAccessPolicyTest {
                 "staff", "PUT", "/api/appointments/apt001", null));
         assertFalse(policy.isAllowed(
                 "staff", "DELETE", "/api/appointments/apt001", null));
+        assertTrue(policy.isAllowed(
+                "admin", "DELETE", "/api/customers/cus001", null));
+        assertTrue(policy.isAllowed(
+                "admin", "DELETE", "/api/appointments/apt001", null));
     }
 
     @Test
-    void managersCanCancelPendingInvoicesAndManageCustomersButNotEmployees() {
-        assertTrue(policy.isAllowed(
-                "manager", "POST", "/api/payments/invoices/HD001/cancel", null));
-        assertTrue(policy.isAllowed(
-                "manager", "DELETE", "/api/customers/cus001", null));
-        assertFalse(policy.isAllowed(
-                "manager", "DELETE", "/api/employees/employee:1", null));
-    }
-
-    @Test
-    void dataBackupAndImportPermissionsEnforceRoleBoundaries() {
+    void dataBackupAndImportAreAdminOnly() {
         assertTrue(policy.isAllowed("admin", "GET", "/api/data/backup", null));
         assertTrue(policy.isAllowed("admin", "POST", "/api/data/restore", null));
         assertTrue(policy.isAllowed("admin", "POST", "/api/data/import/employees", null));
 
-        assertTrue(policy.isAllowed("manager", "GET", "/api/data/backup", null));
-        assertTrue(policy.isAllowed("manager", "POST", "/api/data/restore", null));
-        assertTrue(policy.isAllowed("manager", "GET", "/api/data/backups", null));
-        assertFalse(policy.isAllowed("manager", "POST", "/api/data/import/employees", null));
-        assertTrue(policy.isAllowed("manager", "GET", "/api/data/overview", null));
-        assertTrue(policy.isAllowed("manager", "GET", "/api/data/export/products", null));
-        assertTrue(policy.isAllowed("manager", "GET", "/api/data/export/invoices", null));
-        assertTrue(policy.isAllowed("manager", "POST", "/api/data/import/products", null));
-        assertTrue(policy.isAllowed("manager", "POST", "/api/data/import/customers", null));
-
+        assertFalse(policy.isAllowed("staff", "GET", "/api/data/backup", null));
+        assertFalse(policy.isAllowed("staff", "POST", "/api/data/restore", null));
         assertFalse(policy.isAllowed("staff", "GET", "/api/data/overview", null));
         assertFalse(policy.isAllowed("staff", "GET", "/api/data/export/products", null));
         assertFalse(policy.isAllowed("staff", "POST", "/api/data/import/products", null));
+    }
+
+    @Test
+    void removedManagerRoleIsDenied() {
+        assertFalse(policy.isAllowed(
+                "manager", "GET", "/api/products", null));
     }
 }

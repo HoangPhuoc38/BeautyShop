@@ -423,10 +423,6 @@ function membershipName(value) {
     return names[normalizeMembership(value)];
 }
 
-function membershipClass(value) {
-    return normalizeMembership(value);
-}
-
 // =====================================================
 // 10. LỌC VÀ TÌM KIẾM
 // =====================================================
@@ -609,7 +605,7 @@ function renderCustomerRow(customer) {
                         ✎ Sửa
                     </button>
 
-                    ${["admin", "manager"].includes(currentCustomerRole) ? `
+                    ${currentCustomerRole === "admin" ? `
                         <button
                             type="button"
                             class="customer-action-btn btn-delete"

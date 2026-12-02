@@ -106,8 +106,6 @@ const AUTH_API = (window.BEAUTYSHOP_API_BASE + '/api/auth');
 function getRoleName(role) {
 
     const roles = {
-        manager: "Quản lý",
-        employee: "Nhân viên",
         staff: "Nhân viên",
         admin: "Quản trị viên"
     };

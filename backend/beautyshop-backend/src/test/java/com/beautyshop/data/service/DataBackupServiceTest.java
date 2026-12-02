@@ -24,7 +24,7 @@ class DataBackupServiceTest {
     private CouchDbClient couchDb;
     private DataBackupService service;
     private LoginResponse.UserInfo adminUser;
-    private LoginResponse.UserInfo managerBranch1;
+    private LoginResponse.UserInfo staffBranch1;
 
     @BeforeEach
     void setUp() {
@@ -37,8 +37,8 @@ class DataBackupServiceTest {
         adminUser = new LoginResponse.UserInfo(
                 "usr001", "EMP001", "admin", "Admin", "admin", "BR001", false
         );
-        managerBranch1 = new LoginResponse.UserInfo(
-                "usr002", "EMP002", "manager1", "Manager", "manager", "BR001", false
+        staffBranch1 = new LoginResponse.UserInfo(
+                "usr002", "EMP002", "staff1", "Staff", "staff", "BR001", false
         );
     }
 
@@ -129,7 +129,7 @@ class DataBackupServiceTest {
                 csv.getBytes(StandardCharsets.UTF_8),
                 "upsert",
                 true,
-                managerBranch1
+                staffBranch1
         );
 
         assertEquals(true, dryRun.get("success"));
@@ -149,7 +149,7 @@ class DataBackupServiceTest {
                 csv.getBytes(StandardCharsets.UTF_8),
                 "upsert",
                 false,
-                managerBranch1
+                staffBranch1
         );
 
         assertEquals(true, committed.get("success"));
@@ -184,13 +184,13 @@ class DataBackupServiceTest {
     }
 
     @Test
-    void exportInvoicesScopesManagerToBranchAndStripsRev() {
+    void exportInvoicesScopesStaffToAssignedRecordsAndStripsRev() {
         when(couchDb.getAllDocuments()).thenReturn(List.of(
-                doc("hd001", "invoice", Map.of("_rev", "1-x", "invoice_id", "HD001", "branch_id", "BR001", "total", 100000)),
-                doc("hd002", "invoice", Map.of("_rev", "1-y", "invoice_id", "HD002", "branch_id", "BR002", "total", 200000))
+                doc("hd001", "invoice", Map.of("_rev", "1-x", "invoice_id", "HD001", "branch_id", "BR001", "employee_id", "EMP002", "total", 100000)),
+                doc("hd002", "invoice", Map.of("_rev", "1-y", "invoice_id", "HD002", "branch_id", "BR001", "employee_id", "EMP003", "total", 200000))
         ));
 
-        byte[] csvBytes = service.exportEntity("invoices", "csv", managerBranch1);
+        byte[] csvBytes = service.exportEntity("invoices", "csv", staffBranch1);
         String csv = new String(csvBytes, StandardCharsets.UTF_8);
 
         assertTrue(csv.contains("HD001"));

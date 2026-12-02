@@ -101,7 +101,7 @@ public class InitialAdminBootstrap implements ApplicationRunner {
         Map<String, Object> newEmployee = new LinkedHashMap<>();
         newEmployee.put("_id", EMPLOYEE_ID);
         newEmployee.put("type", "employee");
-        newEmployee.put("employee_id", "EMP-BOOTSTRAP-ADMIN");
+        newEmployee.put("employee_id", "AD");
         newEmployee.put("full_name", "Demo Administrator");
         newEmployee.put("username", username);
         newEmployee.put("role", "admin");

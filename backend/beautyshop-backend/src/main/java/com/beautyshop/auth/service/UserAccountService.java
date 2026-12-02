@@ -20,7 +20,7 @@ import java.util.Set;
 public class UserAccountService {
 
     private static final Set<String> ALLOWED_ROLES =
-            Set.of("admin", "manager", "staff");
+            Set.of("admin", "staff");
 
     private final CouchDbClient couchDb;
     private final BCryptPasswordEncoder passwordEncoder =

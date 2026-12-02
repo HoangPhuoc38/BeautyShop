@@ -432,9 +432,8 @@ function renderProductCategoryStatistics() {
 
 function renderProductList() {
     const tableBody = $("productsTableBody");
-    const canManageProducts = ["admin", "manager"].includes(
-        String(currentUser?.role || "").toLowerCase()
-    );
+    const canManageProducts =
+        String(currentUser?.role || "").toLowerCase() === "admin";
 
     if (!tableBody) return;
 
@@ -1312,9 +1311,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     if (!authenticated) return;
 
-    const canManageProducts = ["admin", "manager"].includes(
-        String(currentUser?.role || "").toLowerCase()
-    );
+    const canManageProducts =
+        String(currentUser?.role || "").toLowerCase() === "admin";
 
     $("newProductButton").hidden = !canManageProducts;
     $("backupProductsButton").hidden = !canManageProducts;

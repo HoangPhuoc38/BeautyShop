@@ -77,7 +77,7 @@ public class DataBackupService {
     );
 
     private static final Set<String> ALLOWED_STATUSES = Set.of("active", "inactive");
-    private static final Set<String> ALLOWED_ROLES = Set.of("admin", "manager", "staff");
+    private static final Set<String> ALLOWED_ROLES = Set.of("admin", "staff");
     private static final Set<String> ALLOWED_MEMBERSHIPS =
             Set.of("standard", "silver", "gold", "platinum");
     private static final Set<String> ALLOWED_APPOINTMENT_STATUSES =
@@ -1116,7 +1116,7 @@ public class DataBackupService {
             }
             if (!branchId.isEmpty() && !actorBranch.equals(branchId)) {
                 throw new IllegalArgumentException(
-                        "Quản lý chỉ được nhập lịch hẹn thuộc chi nhánh " + actorBranch);
+                        "Nhân viên chỉ được nhập lịch hẹn thuộc chi nhánh " + actorBranch);
             }
             branchId = actorBranch;
         }

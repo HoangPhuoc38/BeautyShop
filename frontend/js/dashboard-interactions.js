@@ -427,30 +427,7 @@
 
 
     // =====================================================
-    // 10. LẤY CÁC DÒNG LỊCH HẸN ĐANG HIỂN THỊ
-    // =====================================================
-
-    function getAppointmentRows() {
-
-        const table = document.getElementById(
-            "appointmentTable"
-        );
-
-        if (!table) {
-            return [];
-        }
-
-        return Array.from(
-            table.querySelectorAll("tr")
-        ).filter(row => {
-
-            return !row.querySelector("[colspan]");
-        });
-    }
-
-
-    // =====================================================
-    // 11. HIỂN THỊ KẾT QUẢ TÌM KIẾM
+    // 10. HIỂN THỊ KẾT QUẢ TÌM KIẾM
     // =====================================================
 
     function renderSearchResults(keyword, matchedRows) {

@@ -23,29 +23,6 @@ function dashboardPaymentMoney(value) {
 }
 
 /**
- * Định dạng ngày tháng.
- */
-function dashboardPaymentDate(value) {
-
-    if (!value) {
-        return "—";
-    }
-
-    const date = new Date(value);
-
-    if (Number.isNaN(date.getTime())) {
-        return String(value);
-    }
-
-    return new Intl.DateTimeFormat("vi-VN", {
-        dateStyle: "short",
-        timeStyle: String(value).includes("T")
-            ? "short"
-            : undefined
-    }).format(date);
-}
-
-/**
  * Chống chèn HTML không an toàn.
  */
 function dashboardPaymentEscape(value) {
@@ -116,7 +93,7 @@ async function loadDashboardPaymentOverview() {
             .replace(/^ROLE_/i, "")
             .toLowerCase();
 
-        if (!["admin", "manager"].includes(role)) {
+        if (role !== "admin") {
             if (section) section.hidden = true;
             return;
         }

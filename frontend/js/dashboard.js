@@ -60,9 +60,7 @@ async function initializeDashboard() {
 
     await loadDashboardRole();
 
-    const canViewFinancialReports = ["admin", "manager"].includes(
-        dashboardRole
-    );
+    const canViewFinancialReports = dashboardRole === "admin";
 
     document.querySelectorAll(".payment-dashboard-section").forEach(section => {
         section.hidden = !canViewFinancialReports;

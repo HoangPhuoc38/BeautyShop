@@ -345,7 +345,7 @@ function renderServices() {
                     <td>
                         <div class="service-action-group">
 
-                            ${["admin", "manager"].includes(currentUserRole) ? `
+                            ${currentUserRole === "admin" ? `
                                 <button
                                     type="button"
                                     class="service-action-button service-edit-button"
@@ -948,7 +948,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         console.error("Không xác minh được quyền dịch vụ:", error);
     }
 
-    const canManageServices = ["admin", "manager"].includes(currentUserRole);
+    const canManageServices = currentUserRole === "admin";
     $("addButton").hidden = !canManageServices;
     $("backupServicesButton").hidden = !canManageServices;
 

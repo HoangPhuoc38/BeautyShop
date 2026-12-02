@@ -434,7 +434,7 @@ function renderPayments() {
             row.paymentDate;
 
         const normalizedStatus = normalizePaymentStatus(status);
-        const canManagePayments = ["admin", "manager"].includes(paymentUserRole);
+        const canManagePayments = paymentUserRole === "admin";
         const canConfirm = canManagePayments ||
             (paymentUserRole === "staff" &&
             String(method || "").toLowerCase() === "cash");
@@ -588,7 +588,7 @@ async function confirmPayment(invoiceId, method) {
 }
 
 async function cancelPayment(invoiceId) {
-    if (!invoiceId || !["admin", "manager"].includes(paymentUserRole)) {
+    if (!invoiceId || paymentUserRole !== "admin") {
         showPaymentNotice("Bạn không có quyền hủy giao dịch này.");
         return;
     }
@@ -951,9 +951,7 @@ function renderPaymentDetail(invoice, items, history) {
 
 async function refreshPaymentsPage() {
     const tasks = [loadPayments()];
-    const canViewPaymentReports = ["admin", "manager"].includes(
-        paymentUserRole
-    );
+    const canViewPaymentReports = paymentUserRole === "admin";
 
     const statsGrid = document.querySelector(".payment-stats-grid");
     const revenueGrid = document.querySelector(".payment-revenue-grid");

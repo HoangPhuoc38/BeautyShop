@@ -22,7 +22,6 @@ let isLoading = false;
 
 const roleNames = {
     admin: "Quản trị viên",
-    manager: "Quản lý",
     staff: "Nhân viên"
 };
 
@@ -312,9 +311,9 @@ function renderEmployees() {
             employee => employee.status === "active"
         ).length;
 
-    $("managerEmployees").textContent =
+    $("adminEmployees").textContent =
         employees.filter(
-            employee => employee.role === "manager"
+            employee => employee.role === "admin"
         ).length;
 
     // Hiển thị bảng
@@ -497,7 +496,7 @@ async function saveEmployee(event) {
     }
 
     // Kiểm tra role
-    if (!["admin", "manager", "staff"].includes(data.role)) {
+    if (!["admin", "staff"].includes(data.role)) {
         showMessage("Vai trò nhân viên không hợp lệ.", true);
         return;
     }
@@ -1037,7 +1036,6 @@ function renderUserAccounts() {
                 <td>
                     <select data-account-role aria-label="Quyền đăng nhập">
                         <option value="staff" ${role === "staff" ? "selected" : ""}>Nhân viên</option>
-                        <option value="manager" ${role === "manager" ? "selected" : ""}>Quản lý</option>
                         <option value="admin" ${role === "admin" ? "selected" : ""}>Quản trị viên</option>
                     </select>
                 </td>

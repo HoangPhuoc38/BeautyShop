@@ -21,6 +21,10 @@
 
 Các document có thể chứa thêm trường theo nghiệp vụ. Bảng này không phải schema bắt buộc đầy đủ cho mọi phiên bản.
 
+Mã nhân viên lưu tại `employee.employee_id` và được các document nghiệp vụ
+tham chiếu. Tài khoản admin khởi tạo dùng mã `AD`; nhân viên tạo mới nhận mã
+`NV01`, `NV02`, ... theo thứ tự. Hệ thống có hai vai trò `admin` và `staff`.
+
 ## Revision
 
 - CouchDB tạo `_rev` sau khi document được lưu.

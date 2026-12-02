@@ -14,14 +14,6 @@ class RecordAccessPolicyTest {
     private final RecordAccessPolicy policy = new RecordAccessPolicy();
 
     @Test
-    void managerCanOnlyAccessRecordsFromTheirBranch() {
-        LoginResponse.UserInfo manager = user("manager", "EMP10", "BR01");
-
-        assertTrue(policy.canAccess(manager, record("EMP20", "BR01")));
-        assertFalse(policy.canAccess(manager, record("EMP20", "BR02")));
-    }
-
-    @Test
     void staffCanOnlyAccessTheirOwnAssignedRecords() {
         LoginResponse.UserInfo staff = user("staff", "EMP10", "BR01");
 
@@ -35,6 +27,13 @@ class RecordAccessPolicyTest {
         LoginResponse.UserInfo admin = user("admin", "EMP10", "BR01");
 
         assertTrue(policy.canAccess(admin, record("EMP20", "BR02")));
+    }
+
+    @Test
+    void removedManagerRoleCannotAccessRecords() {
+        LoginResponse.UserInfo oldManagerRole = user("manager", "EMP10", "BR01");
+
+        assertFalse(policy.canAccess(oldManagerRole, record("EMP10", "BR01")));
     }
 
     private LoginResponse.UserInfo user(

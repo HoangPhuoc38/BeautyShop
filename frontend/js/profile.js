@@ -13,7 +13,6 @@ let profileUser = null;
 function getRoleName(role) {
     const roles = {
         admin: "Administrator",
-        manager: "Quản lý",
         staff: "Nhân viên"
     };
 
@@ -192,7 +191,7 @@ function updateSystemNavVisibility(role) {
     const normalized = String(role || "")
         .replace(/^ROLE_/i, "")
         .toLowerCase();
-    const allowed = normalized === "admin" || normalized === "manager";
+    const allowed = normalized === "admin";
 
     document.querySelectorAll('a[href="data-management.html"]').forEach(link => {
         link.hidden = !allowed;
@@ -200,7 +199,7 @@ function updateSystemNavVisibility(role) {
     document.querySelectorAll(".sidebar-label[data-system-label]").forEach(label => {
         label.hidden = !allowed;
     });
-    document.querySelectorAll("[data-manager-action]").forEach(element => {
+    document.querySelectorAll("[data-admin-action]").forEach(element => {
         element.hidden = !allowed;
     });
 }

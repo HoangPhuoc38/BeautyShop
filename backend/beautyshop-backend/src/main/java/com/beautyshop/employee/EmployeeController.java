@@ -32,7 +32,7 @@ public class EmployeeController {
     private final UserAccountService userAccountService;
 
     private static final Set<String> ROLES =
-        Set.of("admin", "manager", "staff");
+        Set.of("admin", "staff");
 
     private static final Set<String> STATUSES =
         Set.of("active", "inactive");
@@ -164,7 +164,7 @@ public class EmployeeController {
     // TẠO MÃ NHÂN VIÊN TIẾP THEO
     // =====================================================
 
-    private String nextEmployeeCode(
+    static String nextEmployeeCode(
         List<Map<String, Object>> employees
     ) {
         int max = 0;
@@ -176,11 +176,11 @@ public class EmployeeController {
                 continue;
             }
 
-            String code = value.toString();
+            String code = value.toString().toUpperCase(Locale.ROOT);
 
-            if (code.matches("EMP\\d+")) {
+            if (code.matches("NV\\d+")) {
                 try {
-                    int number = Integer.parseInt(code.substring(3));
+                    int number = Integer.parseInt(code.substring(2));
                     max = Math.max(max, number);
                 } catch (NumberFormatException ignored) {
                     // Bỏ qua mã không hợp lệ hoặc vượt giới hạn số nguyên.
@@ -188,7 +188,7 @@ public class EmployeeController {
             }
         }
 
-        return String.format("EMP%03d", max + 1);
+        return String.format(Locale.ROOT, "NV%02d", max + 1);
     }
 
     // =====================================================

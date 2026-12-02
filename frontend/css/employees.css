@@ -595,11 +595,6 @@
     background: #fce8f0;
 }
 
-.employee-table .role-badge.manager {
-    color: #7755ad;
-    background: #eee8fb;
-}
-
 .employee-table .role-badge.staff {
     color: #3d7d66;
     background: #e6f5ed;

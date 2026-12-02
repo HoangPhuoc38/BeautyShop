@@ -135,16 +135,14 @@ async function checkAuth() {
         .replace(/^ROLE_/i, "")
         .toLowerCase();
 
-    if (!["admin", "manager"].includes(dmState.role)) {
-        showBanner("Chỉ Quản trị viên (Admin) hoặc Quản lý (Manager) mới có quyền truy cập trang Sao lưu & Dữ liệu.", "error");
+    if (dmState.role !== "admin") {
+        showBanner("Chỉ Quản trị viên (Admin) mới có quyền truy cập trang Sao lưu & Dữ liệu.", "error");
         return false;
     }
 
     const isAdmin = dmState.role === "admin";
     $("adminBackupSection").hidden = !isAdmin;
     $("statUsersCard").hidden = !isAdmin;
-    const managerNotice = $("managerBackupNotice");
-    if (managerNotice) managerNotice.hidden = isAdmin;
 
     const empOpt = $("importEmployeeOption");
     if (empOpt) empOpt.hidden = !isAdmin;

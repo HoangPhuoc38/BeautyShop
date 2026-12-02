@@ -721,11 +721,9 @@ function renderAppointmentRow(appointment) {
                         ✎ Sửa
                     </button>
 
-                    ${["admin", "manager"].includes(
-                        String(currentAppointmentUser?.role || "")
-                            .replace(/^ROLE_/i, "")
-                            .toLowerCase()
-                    ) ? `
+                    ${String(currentAppointmentUser?.role || "")
+                        .replace(/^ROLE_/i, "")
+                        .toLowerCase() === "admin" ? `
                         <button
                             type="button"
                             class="appointment-action-button appointment-delete-button"

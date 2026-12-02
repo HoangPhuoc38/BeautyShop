@@ -25,10 +25,6 @@ public final class RecordAccessPolicy {
             return false;
         }
 
-        if ("manager".equalsIgnoreCase(user.role())) {
-            return true;
-        }
-
         return "staff".equalsIgnoreCase(user.role())
                 && !text(user.employeeId()).isBlank()
                 && text(user.employeeId()).equals(
