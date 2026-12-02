@@ -30,7 +30,7 @@ BeautyShop/
 ├── .github/                 # GitHub Actions, issue và PR templates
 ├── .vscode/                 # Cấu hình VS Code
 ├── backend/
-│   ├── .env                 # Biến môi trường local; không commit
+│   ├── .env                 # Biến môi trường Backend local; không commit
 │   └── beautyshop-backend/  # Spring Boot project (pom.xml ở đây)
 ├── database/
 │   ├── indexes/             # Mango index definitions
@@ -40,6 +40,8 @@ BeautyShop/
 ├── docs/                    # Tài liệu kỹ thuật
 ├── frontend/                # HTML, CSS, JavaScript, assets
 ├── scripts/                 # Script chạy Backend và nạp .env
+├── .env.example             # Mẫu env chạy Backend local
+├── compose.env.example      # Mẫu env chạy Docker Compose
 ├── .gitignore
 └── README.md
 ```
@@ -65,10 +67,12 @@ cd BeautyShop
 Tạo database tên `beauty_shop` trong Fauxton (`http://localhost:5984/_utils`). Sau đó sao chép file mẫu:
 
 ```powershell
-Copy-Item backend\.env.example backend\.env
+Copy-Item .env.example backend\.env
 ```
 
-Mở `backend/.env`, điền username và password CouchDB đang dùng trên máy. Không commit file `backend/.env`.
+Mở `backend/.env`, điền URL, username và password CouchDB đang dùng trên máy.
+Không commit file `backend/.env`. Dùng `compose.env.example` riêng cho Docker
+Compose.
 
 ### 3. Chạy Backend
 

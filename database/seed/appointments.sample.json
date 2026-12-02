@@ -1,0 +1,121 @@
+{
+  "docs": [
+    {
+      "_id": "sample_appointment_001",
+      "type": "appointment",
+      "appointment_id": "APT00001",
+      "customer_id": "SAMPLE-CUS-001",
+      "employee_id": "NV01",
+      "service_ids": ["SAMPLE-SRV-001"],
+      "branch_id": "sample_branch_001",
+      "appointment_date": "2026-11-30",
+      "start_time": "10:00",
+      "status": "completed",
+      "note": "Khách đồng ý màu sơn pastel (dữ liệu mẫu)."
+    },
+    {
+      "_id": "sample_appointment_002",
+      "type": "appointment",
+      "appointment_id": "APT00002",
+      "customer_id": "SAMPLE-CUS-002",
+      "employee_id": "NV02",
+      "service_ids": ["SAMPLE-SRV-002"],
+      "branch_id": "sample_branch_001",
+      "appointment_date": "2026-12-01",
+      "start_time": "13:30",
+      "status": "completed",
+      "note": "Chăm sóc móng cơ bản (dữ liệu mẫu)."
+    },
+    {
+      "_id": "sample_appointment_003",
+      "type": "appointment",
+      "appointment_id": "APT00003",
+      "customer_id": "SAMPLE-CUS-003",
+      "employee_id": "NV01",
+      "service_ids": ["SAMPLE-SRV-003"],
+      "branch_id": "sample_branch_001",
+      "appointment_date": "2026-12-02",
+      "start_time": "09:30",
+      "status": "confirmed",
+      "note": "Khách chọn mẫu vẽ hoa nhỏ (dữ liệu mẫu)."
+    },
+    {
+      "_id": "sample_appointment_004",
+      "type": "appointment",
+      "appointment_id": "APT00004",
+      "customer_id": "SAMPLE-CUS-004",
+      "employee_id": "NV03",
+      "service_ids": ["SAMPLE-SRV-004"],
+      "branch_id": "sample_branch_001",
+      "appointment_date": "2026-12-02",
+      "start_time": "14:00",
+      "status": "booked",
+      "note": "Lịch chăm sóc tay (dữ liệu mẫu)."
+    },
+    {
+      "_id": "sample_appointment_005",
+      "type": "appointment",
+      "appointment_id": "APT00005",
+      "customer_id": "SAMPLE-CUS-005",
+      "employee_id": "NV02",
+      "service_ids": ["SAMPLE-SRV-001", "SAMPLE-SRV-003"],
+      "branch_id": "sample_branch_001",
+      "appointment_date": "2026-12-03",
+      "start_time": "10:30",
+      "status": "booked",
+      "note": "Lịch làm móng và vẽ trang trí (dữ liệu mẫu)."
+    },
+    {
+      "_id": "sample_appointment_006",
+      "type": "appointment",
+      "appointment_id": "APT00006",
+      "customer_id": "SAMPLE-CUS-004",
+      "employee_id": "NV03",
+      "service_ids": ["SAMPLE-SRV-005"],
+      "branch_id": "sample_branch_001",
+      "appointment_date": "2026-11-29",
+      "start_time": "15:00",
+      "status": "completed",
+      "note": "Đắp gel tạo dáng móng (dữ liệu mẫu)."
+    },
+    {
+      "_id": "sample_appointment_007",
+      "type": "appointment",
+      "appointment_id": "APT00007",
+      "customer_id": "SAMPLE-CUS-003",
+      "employee_id": "NV01",
+      "service_ids": ["SAMPLE-SRV-002"],
+      "branch_id": "sample_branch_001",
+      "appointment_date": "2026-12-01",
+      "start_time": "16:00",
+      "status": "cancelled",
+      "note": "Khách đổi lịch (dữ liệu mẫu)."
+    },
+    {
+      "_id": "sample_appointment_008",
+      "type": "appointment",
+      "appointment_id": "APT00008",
+      "customer_id": "SAMPLE-CUS-001",
+      "employee_id": "NV03",
+      "service_ids": ["SAMPLE-SRV-004"],
+      "branch_id": "sample_branch_001",
+      "appointment_date": "2026-12-04",
+      "start_time": "11:00",
+      "status": "confirmed",
+      "note": "Lịch chăm sóc tay cuối tuần (dữ liệu mẫu)."
+    },
+    {
+      "_id": "sample_appointment_009",
+      "type": "appointment",
+      "appointment_id": "APT00009",
+      "customer_id": "SAMPLE-CUS-005",
+      "employee_id": "NV02",
+      "service_ids": ["SAMPLE-SRV-003"],
+      "branch_id": "sample_branch_001",
+      "appointment_date": "2026-12-02",
+      "start_time": "16:30",
+      "status": "completed",
+      "note": "Dịch vụ vẽ móng (dữ liệu mẫu)."
+    }
+  ]
+}

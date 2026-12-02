@@ -4,6 +4,15 @@ Base URL mặc định: `http://localhost:8080`.
 
 Các endpoint dưới đây được tổng hợp từ Controller trong Backend. Quyền truy cập có thể phụ thuộc session, role, chi nhánh và trạng thái bắt buộc đổi mật khẩu.
 
+## Quyền truy cập
+
+- **Admin:** được phép dùng toàn bộ API và quản lý tài khoản.
+- **Nhân viên (`staff`):** được xem sản phẩm, dịch vụ và nhân viên; xem/tạo/sửa
+  khách hàng và lịch hẹn; xem/tạo hóa đơn; xem giao dịch và chỉ xác nhận thanh
+  toán tiền mặt. Các bản ghi còn bị giới hạn theo nhân viên/chi nhánh được gán.
+- Nhân viên không được xóa dữ liệu, quản lý tài khoản, xem báo cáo thống kê,
+  truy cập loyalty hoặc dùng API sao lưu/khôi phục/nhập/xuất.
+
 ## Authentication `/api/auth`
 
 | Method | Endpoint | Mục đích |
@@ -107,7 +116,7 @@ Các endpoint dưới đây được tổng hợp từ Controller trong Backend.
 
 | Method | Endpoint | Quyền | Mục đích |
 |---|---|---|---|
-| GET | `/overview` | Admin, Manager | Thống kê số lượng document theo phân hệ |
+| GET | `/overview` | Admin | Thống kê số lượng document theo phân hệ |
 | GET | `/backup?includeUsers=false&saveToServer=false` | Admin | Tải xuống file Full Backup JSON |
 | POST | `/backups?includeUsers=false` | Admin | Tạo snapshot Full Backup vào `database/backups/` |
 | GET | `/backups` | Admin | Danh sách snapshot trên máy chủ |
@@ -115,9 +124,9 @@ Các endpoint dưới đây được tổng hợp từ Controller trong Backend.
 | DELETE | `/backups/{filename}` | Admin | Xóa snapshot trên máy chủ |
 | POST | `/restore?mode=merge\|replace` | Admin | Khôi phục từ file Full Backup JSON |
 | POST | `/backups/{filename}/restore?mode=merge\|replace` | Admin | Khôi phục từ snapshot trên máy chủ |
-| GET | `/export/{entity}?format=csv\|json` | Admin, Manager | Xuất dữ liệu phân hệ (`products`, `services`, `customers`, `employees`, `appointments`, `invoices`, `payments`) |
-| GET | `/template/{entity}?format=csv\|json` | Admin, Manager | Tải file mẫu CSV/JSON để nhập dữ liệu |
-| POST | `/import/{entity}?mode=upsert\|skip_existing\|update_only&dryRun=true\|false` | Admin, Manager (trừ `employees` chỉ Admin) | Nhập/khôi phục dữ liệu phân hệ từ CSV hoặc JSON |
+| GET | `/export/{entity}?format=csv\|json` | Admin | Xuất dữ liệu phân hệ (`products`, `services`, `customers`, `employees`, `appointments`, `invoices`, `payments`) |
+| GET | `/template/{entity}?format=csv\|json` | Admin | Tải file mẫu CSV/JSON để nhập dữ liệu |
+| POST | `/import/{entity}?mode=upsert\|skip_existing\|update_only&dryRun=true\|false` | Admin | Nhập/khôi phục dữ liệu phân hệ từ CSV hoặc JSON |
 
 ## Fetch example
 

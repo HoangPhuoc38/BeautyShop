@@ -17,7 +17,7 @@ database/
 1. Khởi động CouchDB và mở `http://localhost:5984/_utils`.
 2. Đăng nhập bằng tài khoản CouchDB của máy.
 3. Tạo database tên `beauty_shop` nếu chưa tồn tại.
-4. Ở thư mục gốc dự án, tạo `backend/.env` từ `backend/.env.example` và điền thông tin thật.
+4. Ở thư mục gốc dự án, tạo `backend/.env` từ `.env.example` và điền thông tin CouchDB.
 
 Các script PowerShell bên dưới tự đọc `backend/.env`; không cần ghi password vào câu lệnh.
 
@@ -48,7 +48,14 @@ vẫn cần quét toàn bộ document.
 
 Lệnh đầu chỉ xem trước. Lệnh thứ hai nhập các document mẫu có ID bắt đầu bằng `sample_`. Script bỏ qua ID đã tồn tại và không ghi đè document hiện có.
 
-Dữ liệu mẫu gồm sản phẩm, dịch vụ, khách hàng và nhân viên. Không có user mẫu vì tài khoản đăng nhập phải được tạo qua chức năng quản lý tài khoản và phải có BCrypt hash hợp lệ.
+Dữ liệu mẫu có sản phẩm, dịch vụ, khách hàng, nhân viên, lịch hẹn, hóa đơn,
+chi tiết hóa đơn và giao dịch thanh toán được liên kết với nhau. Các document
+mẫu dùng ID bắt đầu bằng `sample_`, ngoại trừ giao dịch thanh toán dùng ID
+`payment_HD...` để khớp quy ước của backend. Import chỉ thêm ID còn thiếu và
+không ghi đè dữ liệu hiện có.
+
+Không có user mẫu vì tài khoản đăng nhập phải được tạo qua chức năng quản lý
+tài khoản và phải có BCrypt hash hợp lệ.
 
 ## Backup / Restore
 

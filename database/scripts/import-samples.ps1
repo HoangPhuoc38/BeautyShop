@@ -16,10 +16,14 @@ Invoke-RestMethod -Uri $dbUrl -Headers $headers -Method Get | Out-Null
 
 $seedDirectory = Join-Path $PSScriptRoot '..\seed'
 $seedFiles = @(
+    'appointments.sample.json',
     'products.sample.json',
     'services.sample.json',
     'customers.sample.json',
-    'employees.sample.json'
+    'employees.sample.json',
+    'invoices.sample.json',
+    'invoice-items.sample.json',
+    'payments.sample.json'
 )
 
 $toCreate = @()

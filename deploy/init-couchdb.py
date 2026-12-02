@@ -126,7 +126,17 @@ def import_samples():
         sample = json.loads(path.read_text(encoding="utf-8"))
         for document in sample.get("docs", []):
             doc_id = document.get("_id")
-            if not isinstance(doc_id, str) or not doc_id.startswith("sample_"):
+            invoice_id = document.get("invoice_id")
+            is_sample_document = (
+                isinstance(doc_id, str) and doc_id.startswith("sample_")
+            )
+            is_sample_payment = (
+                document.get("type") == "payment_transaction"
+                and isinstance(invoice_id, str)
+                and invoice_id.startswith("HD")
+                and doc_id == "payment_" + invoice_id
+            )
+            if not is_sample_document and not is_sample_payment:
                 raise RuntimeError(f"Unexpected sample document ID in {path.name}.")
 
             encoded_id = urllib.parse.quote(doc_id, safe="")

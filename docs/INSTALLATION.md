@@ -20,10 +20,13 @@
 At the repository root:
 
 ```powershell
-Copy-Item backend\.env.example backend\.env
+Copy-Item .env.example backend\.env
 ```
 
-Edit `backend/.env` and enter the CouchDB URL, username, password and database. `.env` is intentionally excluded from Git.
+Edit `backend/.env` and enter the CouchDB URL, username, password and database.
+The root `.env.example` is for running the Backend locally; `compose.env.example`
+is a separate template for Docker Compose. Local `.env` files are excluded from
+Git.
 
 Spring Boot does not automatically parse an arbitrary `.env` file. Use the provided script so the variables are loaded into the process environment:
 
@@ -78,7 +81,8 @@ Teammates open the shared web URL and use the same Backend and CouchDB.
    docker compose up --build -d
    ```
 
-4. Open `http://localhost:8081` on the host. On first startup, Compose creates
+4. Open `http://localhost:8081` on the host (or the port configured by
+   `WEB_PORT`). On first startup, Compose creates
    the database, CouchDB app user, indexes and sample documents. The backend
    creates the initial admin account only if the database has no users. Sign in
    with the bootstrap credentials from `.env` and immediately change the

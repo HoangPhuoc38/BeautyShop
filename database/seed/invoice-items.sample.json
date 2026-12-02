@@ -1,0 +1,70 @@
+{
+  "docs": [
+    {
+      "_id": "sample_invoice_item_00001_1",
+      "type": "invoice_item",
+      "invoice_id": "HD00001",
+      "item_type": "service",
+      "item_id": "SAMPLE-SRV-001",
+      "item_name": "Sơn gel cơ bản (mẫu)",
+      "quantity": 1,
+      "unit_price": 150000,
+      "subtotal": 150000
+    },
+    {
+      "_id": "sample_invoice_item_00002_1",
+      "type": "invoice_item",
+      "invoice_id": "HD00002",
+      "item_type": "service",
+      "item_id": "SAMPLE-SRV-002",
+      "item_name": "Chăm sóc móng (mẫu)",
+      "quantity": 1,
+      "unit_price": 100000,
+      "subtotal": 100000
+    },
+    {
+      "_id": "sample_invoice_item_00002_2",
+      "type": "invoice_item",
+      "invoice_id": "HD00002",
+      "item_type": "product",
+      "item_id": "SAMPLE-PRD-002",
+      "item_name": "Dầu dưỡng móng (mẫu)",
+      "quantity": 1,
+      "unit_price": 85000,
+      "subtotal": 85000
+    },
+    {
+      "_id": "sample_invoice_item_00003_1",
+      "type": "invoice_item",
+      "invoice_id": "HD00003",
+      "item_type": "service",
+      "item_id": "SAMPLE-SRV-005",
+      "item_name": "Đắp gel tạo dáng móng (mẫu)",
+      "quantity": 1,
+      "unit_price": 300000,
+      "subtotal": 300000
+    },
+    {
+      "_id": "sample_invoice_item_00003_2",
+      "type": "invoice_item",
+      "invoice_id": "HD00003",
+      "item_type": "product",
+      "item_id": "SAMPLE-PRD-003",
+      "item_name": "Nước dưỡng móng (mẫu)",
+      "quantity": 1,
+      "unit_price": 95000,
+      "subtotal": 95000
+    },
+    {
+      "_id": "sample_invoice_item_00004_1",
+      "type": "invoice_item",
+      "invoice_id": "HD00004",
+      "item_type": "service",
+      "item_id": "SAMPLE-SRV-003",
+      "item_name": "Vẽ móng nghệ thuật (mẫu)",
+      "quantity": 1,
+      "unit_price": 220000,
+      "subtotal": 220000
+    }
+  ]
+}

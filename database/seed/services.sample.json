@@ -19,6 +19,36 @@
       "price": 100000,
       "duration_minutes": 45,
       "status": "active"
+    },
+    {
+      "_id": "sample_srv003",
+      "type": "service",
+      "service_id": "SAMPLE-SRV-003",
+      "name": "Vẽ móng nghệ thuật (mẫu)",
+      "category": "nail",
+      "price": 220000,
+      "duration_minutes": 75,
+      "status": "active"
+    },
+    {
+      "_id": "sample_srv004",
+      "type": "service",
+      "service_id": "SAMPLE-SRV-004",
+      "name": "Chăm sóc tay chuyên sâu (mẫu)",
+      "category": "nail_care",
+      "price": 180000,
+      "duration_minutes": 60,
+      "status": "active"
+    },
+    {
+      "_id": "sample_srv005",
+      "type": "service",
+      "service_id": "SAMPLE-SRV-005",
+      "name": "Đắp gel tạo dáng móng (mẫu)",
+      "category": "nail",
+      "price": 300000,
+      "duration_minutes": 90,
+      "status": "active"
     }
   ]
 }

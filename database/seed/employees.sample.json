@@ -11,6 +11,30 @@
       "email": "sample.staff@example.com",
       "status": "active",
       "branch_id": "sample_branch_001"
+    },
+    {
+      "_id": "sample_emp002",
+      "type": "employee",
+      "employee_id": "NV02",
+      "full_name": "Nhân viên mẫu B",
+      "username": "sample.staff02",
+      "role": "staff",
+      "phone": "0000000005",
+      "email": "sample.staff02@example.com",
+      "status": "active",
+      "branch_id": "sample_branch_001"
+    },
+    {
+      "_id": "sample_emp003",
+      "type": "employee",
+      "employee_id": "NV03",
+      "full_name": "Nhân viên mẫu C",
+      "username": "sample.staff03",
+      "role": "staff",
+      "phone": "0000000006",
+      "email": "sample.staff03@example.com",
+      "status": "active",
+      "branch_id": "sample_branch_001"
     }
   ]
 }

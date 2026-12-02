@@ -49,6 +49,8 @@ Frontend chạy bằng Live Server ở `http://127.0.0.1:5500` hoặc `http://lo
 - Mật khẩu được kiểm tra bằng BCrypt.
 - Tài khoản có `must_change_password=true` phải đổi mật khẩu theo luồng xác thực trước khi dùng các API nghiệp vụ.
 - `AuthInterceptor`, `AuthWebConfig`, `RoleAccessPolicy` và `RecordAccessPolicy` tham gia kiểm soát truy cập.
+- Hệ thống có hai vai trò: `admin` và `staff`. Admin có toàn quyền; staff có
+  quyền giới hạn và dữ liệu được lọc theo nhân viên/chi nhánh được gán.
 
 ## 5. CouchDB
 

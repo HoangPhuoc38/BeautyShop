@@ -3,7 +3,7 @@
 ## Database
 
 - Default database: `beauty_shop`
-- Default CouchDB URL: `http://localhost:5984`
+- Default CouchDB URL: `http://127.0.0.1:5984`
 - Database type: non-relational document database.
 
 ## Document types hiện diện trong Backend
@@ -16,8 +16,9 @@
 | `employee` | `employee_id`, `full_name`, `username`, `role`, `phone`, `email`, `status`, `branch_id` |
 | `user` | `user_id`, `username`, `employee_id`, `role`, `branch_id`, `password_hash`, `must_change_password`, `status` |
 | `appointment` | Lịch hẹn; xem payload trong AppointmentController và dữ liệu hiện có |
-| `invoice` | Hóa đơn; xem DTO và InvoiceService |
-| `payment` | Giao dịch thanh toán; xem Payment Service |
+| `invoice` | Hóa đơn; `invoice_id`, `customer_id`, `appointment_id`, `total`, `payment_status` |
+| `invoice_item` | Dòng chi tiết hóa đơn; `invoice_id`, `item_type`, `item_id`, `quantity`, `subtotal` |
+| `payment_transaction` | Giao dịch thanh toán; `invoice_id`, `payment_method`, `amount`, `status` |
 
 Các document có thể chứa thêm trường theo nghiệp vụ. Bảng này không phải schema bắt buộc đầy đủ cho mọi phiên bản.
 
@@ -52,7 +53,8 @@ Các index JSON nằm trong `database/indexes/`. Tạo hoặc cập nhật index
 | `type` + `customer_id` | `idx_documents_type_customer_id` |
 | `type` + `invoice_id` | `idx_documents_type_invoice_id` |
 | `type` + `employee_id` | `idx_employees_type_employee_id` |
-| `type` + `product_id` / `service_id` | index theo mã nghiệp vụ |
+| `type` + `product_id` | `idx_products_type_product_id` |
+| `type` + `service_id` | `idx_services_type_service_id` |
 | `type` + `branch_id` + `employee_id` | `idx_appointments_type_branch_employee` |
 | `type` + `appointment_id` | `idx_appointments_type_appointment_id` |
 
