@@ -361,8 +361,10 @@
                                     id="accountTemporaryPassword"
                                     minlength="8"
                                     maxlength="72"
+                                    pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).{8,72}"
                                     autocomplete="new-password"
-                                    placeholder="Ít nhất 8 ký tự"
+                                    placeholder="8-72 ký tự, có chữ hoa, chữ thường và số"
+                                    title="Mật khẩu phải dài 8-72 ký tự, gồm chữ hoa, chữ thường và số."
                                     required>
                             </div>
                         </div>

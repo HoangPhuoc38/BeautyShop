@@ -10,6 +10,9 @@ services:
       - couchdb_data:/opt/couchdb/data
     networks:
       - data
+      - couchdb-admin
+    ports:
+      - "127.0.0.1:15984:5984"
 
   couchdb-init:
     image: python:3.12-alpine
@@ -75,3 +78,4 @@ networks:
   app:
   data:
     internal: true
+  couchdb-admin:

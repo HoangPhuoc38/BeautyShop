@@ -9,6 +9,7 @@ import jakarta.servlet.http.HttpSession;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Map;
@@ -33,6 +34,19 @@ public class UserAccountController {
             @RequestBody Map<String, Object> request) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(accountService.createAccount(request));
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<Map<String, String>> handleRequestError(
+            ResponseStatusException exception) {
+        String message = exception.getReason();
+        return ResponseEntity.status(exception.getStatusCode())
+                .body(Map.of(
+                        "message",
+                        message == null
+                                ? "Yêu cầu tài khoản không hợp lệ."
+                                : message
+                ));
     }
 
     @PutMapping("/{accountId}")

@@ -15,9 +15,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -96,6 +99,10 @@ class UserAccountServiceTest {
         );
 
         assertEquals(400, exception.getStatusCode().value());
+        assertEquals(
+                "Mật khẩu tạm phải dài 8-72 ký tự, gồm chữ hoa, chữ thường và số.",
+                exception.getReason()
+        );
     }
 
     @Test
@@ -116,6 +123,93 @@ class UserAccountServiceTest {
                         Map.of("status", "inactive"),
                         "another-admin"
                 )
+        );
+    }
+
+    @Test
+    void cannotDemoteOrDeactivateBootstrapAdminEvenWhenAnotherAdminExists() {
+        Map<String, Object> bootstrapAdmin = new HashMap<>();
+        bootstrapAdmin.put("_id", "bootstrap_admin_owner");
+        bootstrapAdmin.put("type", "user");
+        bootstrapAdmin.put("user_id", "USR-BOOTSTRAP-ADMIN");
+        bootstrapAdmin.put("employee_id", "AD");
+        bootstrapAdmin.put("role", "admin");
+        bootstrapAdmin.put("status", "active");
+        when(couchDb.getDocument("bootstrap_admin_owner"))
+                .thenReturn(bootstrapAdmin);
+
+        for (Map<String, Object> change : List.of(
+                Map.<String, Object>of("role", "staff"),
+                Map.<String, Object>of("status", "inactive")
+        )) {
+            ResponseStatusException exception = assertThrows(
+                    ResponseStatusException.class,
+                    () -> accountService.updateAccount(
+                            "bootstrap_admin_owner",
+                            change,
+                            "another-admin"
+                    )
+            );
+
+            assertEquals(403, exception.getStatusCode().value());
+        }
+
+        verify(couchDb, never()).saveDocument(anyString(), anyMap());
+    }
+
+    @Test
+    void synchronizesEmployeeRoleToExistingLoginAccount() {
+        Map<String, Object> employee = employee();
+        employee.put("role", "staff");
+
+        Map<String, Object> account = new HashMap<>();
+        account.put("_id", "user:1");
+        account.put("type", "user");
+        account.put("employee_id", "EMP001");
+        account.put("username", "phuong");
+        account.put("role", "admin");
+        account.put("branch_id", "BR001");
+        account.put("status", "active");
+
+        when(couchDb.getDocumentsByType("user")).thenReturn(List.of(account));
+
+        accountService.syncEmployeeAccount(employee);
+
+        verify(couchDb).saveDocument(
+                eq("user:1"),
+                argThat(saved -> "staff".equals(saved.get("role")))
+        );
+    }
+
+    @Test
+    void synchronizesAccountRoleToEmployee() {
+        Map<String, Object> account = new HashMap<>();
+        account.put("_id", "user:1");
+        account.put("type", "user");
+        account.put("employee_id", "EMP001");
+        account.put("role", "staff");
+        account.put("status", "active");
+
+        Map<String, Object> employee = employee();
+        employee.put("role", "staff");
+
+        when(couchDb.getDocument("user:1")).thenReturn(account);
+        when(couchDb.getDocumentsByType("user")).thenReturn(List.of(account));
+        when(couchDb.getDocumentsByType("employee")).thenReturn(List.of(employee));
+
+        accountService.updateAccount(
+                "user:1",
+                Map.of("role", "admin"),
+                "another-admin"
+        );
+
+        verify(couchDb).saveDocument(
+                eq("user:1"),
+                argThat(saved -> "admin".equals(saved.get("role")))
+        );
+        verify(couchDb).saveDocument(
+                eq("employee:1"),
+                argThat(saved -> "admin".equals(saved.get("role")))
         );
     }
 

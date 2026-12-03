@@ -103,6 +103,16 @@ function escapeHtml(value) {
     })[char]);
 }
 
+function isBootstrapAdmin(employee) {
+    return employee?._id === "bootstrap_employee_admin"
+        || String(employee?.employee_id || "").toUpperCase() === "AD";
+}
+
+function isBootstrapAdminAccount(account) {
+    return account?.user_id === "USR-BOOTSTRAP-ADMIN"
+        || String(account?.employee_id || "").toUpperCase() === "AD";
+}
+
 // =====================================================
 // 5. GỌI REST API
 // =====================================================
@@ -153,6 +163,9 @@ async function apiRequest(url, options = {}) {
 
         if (response.status === 403) {
             throw new Error(
+                result.detail ||
+                result.message ||
+                result.error ||
                 "Bạn không có quyền thực hiện thao tác này."
             );
         }
@@ -336,6 +349,7 @@ function renderEmployees() {
         tbody.innerHTML = pageItems.map(employee => {
 
             const id = escapeHtml(employee._id);
+            const protectedAdmin = isBootstrapAdmin(employee);
 
             const statusText = employee.status === "active"
                 ? "Đang hoạt động"
@@ -381,6 +395,7 @@ function renderEmployees() {
                                 Sửa
                             </button>
 
+                            ${protectedAdmin ? "" : `
                             <button
                                 type="button"
                                 class="action-button delete-button"
@@ -388,6 +403,7 @@ function renderEmployees() {
                                 data-id="${id}">
                                 Xóa
                             </button>
+                            `}
                         ` : `<span class="read-only-label">Chỉ xem</span>`}
                     </td>
                 </tr>
@@ -424,8 +440,17 @@ function openForm(employee = null) {
     $("role").value = employee?.role || "staff";
     $("status").value = employee?.status || "active";
     $("branchId").value = employee?.branch_id || "BR001";
+    const protectedAdmin = isBootstrapAdmin(employee);
+    $("role").disabled = protectedAdmin;
+    $("status").disabled = protectedAdmin;
 
     $("formCard").hidden = false;
+
+    showMessage(
+        protectedAdmin
+            ? "Quyền và trạng thái của quản trị viên gốc không thể thay đổi; tài khoản này cũng không thể bị xóa."
+            : ""
+    );
 
     $("formCard").scrollIntoView({
         behavior: "smooth",
@@ -446,6 +471,8 @@ function closeForm() {
 
     $("documentId").value = "";
     $("documentRev").value = "";
+    $("role").disabled = false;
+    $("status").disabled = false;
 
     showMessage("");
 }
@@ -561,8 +588,6 @@ async function saveEmployee(event) {
                 }
             );
 
-            showMessage("Cập nhật nhân viên thành công.");
-
         } else {
 
             // Thêm mới
@@ -577,6 +602,14 @@ async function saveEmployee(event) {
         closeForm();
 
         await loadEmployees();
+        if (id) {
+            if (!$("accountManagementPanel").hidden) {
+                await loadUserAccounts();
+            }
+            showMessage(
+                "Đã cập nhật nhân viên; chức vụ được đồng bộ với quyền đăng nhập nếu đã có tài khoản."
+            );
+        }
 
     } catch (error) {
 
@@ -630,6 +663,14 @@ async function deleteEmployee(id) {
 
     if (!employee) {
         showMessage("Không tìm thấy nhân viên cần xóa.", true);
+        return;
+    }
+
+    if (isBootstrapAdmin(employee)) {
+        showMessage(
+            "Không thể xóa tài khoản quản trị viên gốc.",
+            true
+        );
         return;
     }
 
@@ -1023,8 +1064,10 @@ function renderUserAccounts() {
     tableBody.innerHTML = userAccounts.map(account => {
         const id = String(account._id || "");
         const isCurrentUser = id === currentUserId;
+        const protectedAdmin = isBootstrapAdminAccount(account);
         const role = String(account.role || "staff");
         const status = String(account.status || "inactive");
+        const accessControlsDisabled = isCurrentUser || protectedAdmin;
 
         return `
             <tr data-account-id="${escapeHtml(id)}">
@@ -1032,15 +1075,18 @@ function renderUserAccounts() {
                 <td>
                     ${escapeHtml(account.employee_name || "—")}
                     <small class="account-employee-id">${escapeHtml(account.employee_id || "")}</small>
+                    ${protectedAdmin ? '<small class="account-employee-id">Quản trị viên gốc được bảo vệ</small>' : ""}
                 </td>
                 <td>
-                    <select data-account-role aria-label="Quyền đăng nhập">
+                    <select data-account-role aria-label="Quyền đăng nhập"
+                            ${accessControlsDisabled ? "disabled" : ""}>
                         <option value="staff" ${role === "staff" ? "selected" : ""}>Nhân viên</option>
                         <option value="admin" ${role === "admin" ? "selected" : ""}>Quản trị viên</option>
                     </select>
                 </td>
                 <td>
-                    <select data-account-status aria-label="Trạng thái tài khoản">
+                    <select data-account-status aria-label="Trạng thái tài khoản"
+                            ${accessControlsDisabled ? "disabled" : ""}>
                         <option value="active" ${status === "active" ? "selected" : ""}>Đang hoạt động</option>
                         <option value="inactive" ${status === "inactive" ? "selected" : ""}>Đã khóa</option>
                     </select>
@@ -1049,7 +1095,7 @@ function renderUserAccounts() {
                 <td>
                     <div class="account-row-actions">
                         <button type="button" class="action-button edit-button"
-                                data-account-action="save" ${isCurrentUser ? "disabled" : ""}>
+                                data-account-action="save" ${accessControlsDisabled ? "disabled" : ""}>
                             Cập nhật
                         </button>
                         <button type="button" class="action-button reset-password-button"
@@ -1100,7 +1146,37 @@ async function createUserAccount(event) {
     }
 
     if (temporaryPassword.length < 8 || temporaryPassword.length > 72) {
-        showAccountMessage("Mật khẩu tạm phải dài từ 8 đến 72 ký tự.", true);
+        showAccountMessage(
+            "Mật khẩu tạm phải dài từ 8 đến 72 ký tự.",
+            true
+        );
+        $("accountTemporaryPassword").focus();
+        return;
+    }
+
+    if (!/[a-z]/.test(temporaryPassword)) {
+        showAccountMessage(
+            "Mật khẩu tạm phải có ít nhất một chữ thường.",
+            true
+        );
+        $("accountTemporaryPassword").focus();
+        return;
+    }
+
+    if (!/[A-Z]/.test(temporaryPassword)) {
+        showAccountMessage(
+            "Mật khẩu tạm phải có ít nhất một chữ hoa.",
+            true
+        );
+        $("accountTemporaryPassword").focus();
+        return;
+    }
+
+    if (!/[0-9]/.test(temporaryPassword)) {
+        showAccountMessage(
+            "Mật khẩu tạm phải có ít nhất một chữ số.",
+            true
+        );
         $("accountTemporaryPassword").focus();
         return;
     }
@@ -1151,7 +1227,9 @@ async function handleUserAccountAction(event) {
                     status: row.querySelector("[data-account-status]").value
                 })
             });
-            showAccountMessage("Đã cập nhật quyền và trạng thái tài khoản.");
+            showAccountMessage(
+                "Đã cập nhật quyền và trạng thái; chức vụ nhân viên đã được đồng bộ."
+            );
             await loadUserAccounts();
             await loadEmployees();
         } catch (error) {

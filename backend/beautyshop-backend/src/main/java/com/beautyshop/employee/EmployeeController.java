@@ -37,6 +37,10 @@ public class EmployeeController {
     private static final Set<String> STATUSES =
         Set.of("active", "inactive");
 
+    private static final String BOOTSTRAP_ADMIN_DOCUMENT_ID =
+        "bootstrap_employee_admin";
+    private static final String BOOTSTRAP_ADMIN_EMPLOYEE_CODE = "AD";
+
     public EmployeeController(
         RestClient.Builder builder,
         @Value("${couchdb.url:http://localhost:5984}") String couchUrl,
@@ -158,6 +162,41 @@ public class EmployeeController {
                 "Email không hợp lệ"
             );
         }
+    }
+
+    static void validateBootstrapAdminUpdate(
+        Map<String, Object> employee,
+        String role,
+        String status
+    ) {
+        if (isBootstrapAdmin(employee)
+            && (!"admin".equalsIgnoreCase(role)
+                || !"active".equalsIgnoreCase(status))) {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Không thể hạ quyền hoặc khóa tài khoản quản trị viên gốc."
+            );
+        }
+    }
+
+    static void validateBootstrapAdminDeletion(
+        Map<String, Object> employee
+    ) {
+        if (isBootstrapAdmin(employee)) {
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "Không thể xóa tài khoản quản trị viên gốc."
+            );
+        }
+    }
+
+    private static boolean isBootstrapAdmin(
+        Map<String, Object> employee
+    ) {
+        return BOOTSTRAP_ADMIN_DOCUMENT_ID.equals(employee.get("_id"))
+            || BOOTSTRAP_ADMIN_EMPLOYEE_CODE.equalsIgnoreCase(
+                String.valueOf(employee.getOrDefault("employee_id", ""))
+            );
     }
 
     // =====================================================
@@ -335,9 +374,14 @@ public class EmployeeController {
         String username = requiredText(data, "username");
         String email = requiredText(data, "email");
 
-        checkDuplicate(username, email, id);
-
         Map<String, Object> current = getDocument(id);
+        validateBootstrapAdminUpdate(
+            current,
+            requiredText(data, "role"),
+            requiredText(data, "status")
+        );
+
+        checkDuplicate(username, email, id);
 
         /*
          * CouchDB cần _rev mới nhất.
@@ -388,6 +432,7 @@ public class EmployeeController {
         @RequestParam String rev
     ) {
         Map<String, Object> current = getDocument(id);
+        validateBootstrapAdminDeletion(current);
 
         String currentRev = String.valueOf(
             current.getOrDefault("_rev", "")

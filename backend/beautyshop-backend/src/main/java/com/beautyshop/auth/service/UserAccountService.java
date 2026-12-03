@@ -19,6 +19,9 @@ import java.util.Set;
 @Service
 public class UserAccountService {
 
+    private static final String BOOTSTRAP_ADMIN_USER_ID =
+            "USR-BOOTSTRAP-ADMIN";
+
     private static final Set<String> ALLOWED_ROLES =
             Set.of("admin", "staff");
 
@@ -146,6 +149,14 @@ public class UserAccountService {
                         ? account.get("status")
                         : request.getOrDefault("status", account.get("status"))
         );
+
+        if (isBootstrapAdminAccount(account)
+                && (!"admin".equals(role) || !"active".equals(status))) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Không thể hạ quyền hoặc khóa tài khoản quản trị viên gốc."
+            );
+        }
 
         if (accountId.equals(actorId)
                 && (!"admin".equals(role) || !"active".equals(status))) {
@@ -311,6 +322,11 @@ public class UserAccountService {
                 .filter(document -> employeeId.equals(text(document.get("employee_id"))))
                 .findFirst()
                 .orElse(null);
+    }
+
+    private boolean isBootstrapAdminAccount(Map<String, Object> account) {
+        return BOOTSTRAP_ADMIN_USER_ID.equals(text(account.get("user_id")))
+                || "AD".equalsIgnoreCase(text(account.get("employee_id")));
     }
 
     private Map<String, Object> findEmployee(String id) {

@@ -227,6 +227,35 @@ table {
     white-space: nowrap;
 }
 
+.dashboard-appointments-table {
+    table-layout: fixed;
+    white-space: normal;
+}
+
+.dashboard-appointments-table th:nth-child(1),
+.dashboard-appointments-table td:nth-child(1) {
+    width: 30%;
+}
+
+.dashboard-appointments-table th:nth-child(2),
+.dashboard-appointments-table td:nth-child(2) {
+    width: 34%;
+}
+
+.dashboard-appointments-table th:nth-child(3),
+.dashboard-appointments-table td:nth-child(3) {
+    width: 23%;
+}
+
+.dashboard-appointments-table th:nth-child(4),
+.dashboard-appointments-table td:nth-child(4) {
+    width: 13%;
+}
+
+.dashboard-appointments-table td {
+    overflow-wrap: anywhere;
+}
+
 th {
     padding: 13px 10px;
     background: #fff8fb;
